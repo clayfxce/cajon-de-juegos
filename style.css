@@ -1,0 +1,108 @@
+
+*{
+  box-sizing: border-box;
+  font-family: system-ui, sans-serif;
+}
+
+body{
+  background: none;
+  color: #efe6cf;
+
+  min-height: 100vh;
+
+  margin: 0px;
+  padding: 45px 24px 48px;
+  position: relative;
+  isolation: isolate;
+}
+
+body::before{
+  content: "";
+  position: fixed;
+  inset: -8px;
+  z-index: -1;
+  background-image: url(src/balatro.gif);
+  background-position: center;
+  background-size: cover;
+  filter: blur(6px);
+}
+
+.cuerpo{
+  max-width: 920px;
+  margin: 0px auto;
+}
+
+/* //////////////////////////// */
+/* ////////// HEADER ////////// */
+#cajon-titulo{
+  color: #efe6cf;
+  font-family: Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(35px, 5vw, 54px);
+
+  max-width: 14ch;
+
+  margin: 0px 0px 8px 0px;
+}
+
+#cajon-descripcion{
+  color: #9fb3a4;
+  font-size: 17px;
+  line-height: 1.6;
+
+  max-width: 46ch;
+
+  margin: 0px 0px 30px 0px;
+}
+
+/* //////////////////////////// */
+/* ////////// CARTAS ////////// */
+.cajon{
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 18px;
+}
+
+/* /////////////////////////// */
+/* ////////// CARTA ////////// */
+.carta{
+  background-color: #efe6cf85;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #23261f;
+  
+  text-decoration: none;
+  height: 180px;
+
+  display: block;
+
+  border: 1px solid #0000001f;
+  border-radius: 6px;
+
+  padding: 26px 24px;
+}
+
+.carta-num{
+  color: #9fb3a4;
+  font-family: Georgia, serif;
+  font-size: 14px;
+
+  display: block;
+
+  margin-bottom: 10px;
+}
+
+#carta-titulo{
+  font-family: Georgia, serif;
+  font-size: 22px;
+
+  margin: 0px 0px 6px 0px;
+}
+
+#carta-descripcion{
+  color: #4a4a3f;
+  font-size: 15px;
+  line-height: 1.5;
+
+  margin: 0px;
+}
