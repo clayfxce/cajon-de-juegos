@@ -1,11 +1,41 @@
 @import url("theme.css");
 
 body {
+  position: relative;
+  isolation: isolate;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   justify-content: center;
   min-height: 100dvh;
   padding: clamp(1rem, 3.2dvh, 2.75rem) clamp(1.25rem, 4vw, 2.5rem);
+  background-image: linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-dark) 100%);
+  background-size: 100% 100%;
+}
+
+/* Movimiento muy suave exclusivo del fondo del inicio */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -48px;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 28% 24%, oklch(50% 0.22 302 / 0.58) 0%, transparent 52%),
+    radial-gradient(circle at 76% 72%, oklch(46% 0.21 290 / 0.45) 0%, transparent 55%),
+    radial-gradient(oklch(100% 0 0 / 0.085) 1.5px, transparent 1.5px);
+  background-size: 100% 100%, 100% 100%, 26px 26px;
+  animation: friv-bg-drift 20s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+@keyframes friv-bg-drift {
+  0% {
+    transform: translate3d(-14px, -10px, 0) scale(1);
+  }
+  100% {
+    transform: translate3d(14px, 12px, 0) scale(1.03);
+  }
 }
 
 .cuerpo {

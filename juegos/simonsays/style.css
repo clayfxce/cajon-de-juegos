@@ -1,5 +1,16 @@
 @import url("../../theme.css");
 
+/* Fondo coral-rojo acorde al icono de Simón dice */
+:root {
+  --bg-canvas: oklch(39% 0.18 22);
+  --bg-canvas-light: oklch(48% 0.19 22);
+  --bg-canvas-dark: oklch(28% 0.14 22);
+  --bg-stage: oklch(31% 0.15 22);
+  --simon-tray: oklch(22% 0.10 22);
+  --shadow-purple: oklch(21% 0.11 22);
+  --ink-muted-on-purple: oklch(94% 0.03 22);
+}
+
 .pad {
   display: grid;
   grid-template-columns: 1fr 1fr;

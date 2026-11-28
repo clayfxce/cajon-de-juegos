@@ -1,5 +1,15 @@
 @import url("../../theme.css");
 
+/* Fondo azul cobalto acorde al icono de Tic Tac Toe */
+:root {
+  --bg-canvas: oklch(38% 0.19 255);
+  --bg-canvas-light: oklch(47% 0.20 255);
+  --bg-canvas-dark: oklch(27% 0.15 255);
+  --bg-stage: oklch(30% 0.16 255);
+  --shadow-purple: oklch(20% 0.12 255);
+  --ink-muted-on-purple: oklch(93% 0.03 255);
+}
+
 .board {
   display: grid;
   grid-template-columns: repeat(3, clamp(68px, min(22vw, 15.2dvh), 100px));

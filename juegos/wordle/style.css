@@ -1,5 +1,15 @@
 @import url("../../theme.css");
 
+/* Fondo violeta-púrpura acorde al icono de Wordle */
+:root {
+  --bg-canvas: oklch(36% 0.21 305);
+  --bg-canvas-light: oklch(45% 0.22 305);
+  --bg-canvas-dark: oklch(26% 0.17 305);
+  --bg-stage: oklch(29% 0.17 305);
+  --shadow-purple: oklch(19% 0.13 305);
+  --ink-muted-on-purple: oklch(92% 0.04 305);
+}
+
 .game-stage {
   margin-bottom: clamp(0.5rem, 1.4dvh, 1rem);
 }
@@ -37,7 +47,7 @@
 
 .tile.filled {
   border-color: var(--friv-gold);
-  box-shadow: 0 3px 0 oklch(20% 0.12 302);
+  box-shadow: 0 3px 0 var(--shadow-purple);
 }
 
 .tile.correct {

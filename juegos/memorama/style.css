@@ -1,5 +1,16 @@
 @import url("../../theme.css");
 
+/* Fondo verde esmeralda acorde al icono de Memorama */
+:root {
+  --bg-canvas: oklch(38% 0.16 142);
+  --bg-canvas-light: oklch(47% 0.17 142);
+  --bg-canvas-dark: oklch(27% 0.12 142);
+  --bg-stage: oklch(30% 0.14 142);
+  --bg-card-back: oklch(44% 0.17 142);
+  --shadow-purple: oklch(20% 0.09 142);
+  --ink-muted-on-purple: oklch(94% 0.03 142);
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(4, clamp(54px, min(18vw, 11.2dvh), 80px));
@@ -42,7 +53,7 @@
 .face.back {
   background-color: var(--bg-card-back);
   border: 2.5px solid var(--frame-white);
-  box-shadow: 0 3px 0 oklch(18% 0.12 302);
+  box-shadow: 0 3px 0 var(--shadow-purple);
   background-image: radial-gradient(oklch(86% 0.19 88 / 0.38) 1.8px, transparent 1.8px);
   background-size: 12px 12px;
 }
