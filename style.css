@@ -9,32 +9,32 @@ body {
   justify-content: center;
   min-height: 100dvh;
   padding: clamp(1rem, 3.2dvh, 2.75rem) clamp(1.25rem, 4vw, 2.5rem);
-  background-image: linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-dark) 100%);
-  background-size: 100% 100%;
-}
-
-/* Movimiento muy suave exclusivo del fondo del inicio */
-body::before {
-  content: "";
-  position: fixed;
-  inset: -48px;
-  z-index: -1;
-  pointer-events: none;
   background-image:
     radial-gradient(circle at 28% 24%, oklch(50% 0.22 302 / 0.58) 0%, transparent 52%),
     radial-gradient(circle at 76% 72%, oklch(46% 0.21 290 / 0.45) 0%, transparent 55%),
-    radial-gradient(oklch(100% 0 0 / 0.085) 1.5px, transparent 1.5px);
-  background-size: 100% 100%, 100% 100%, 26px 26px;
-  animation: friv-bg-drift 20s ease-in-out infinite alternate;
+    linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-dark) 100%);
+  background-size: 100% 100%;
+}
+
+/* Movimiento suave y continuo del patrón de fondo del inicio */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -64px;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(oklch(100% 0 0 / 0.15) 2px, transparent 2px);
+  background-size: 26px 26px;
+  animation: friv-bg-drift 4.5s linear infinite;
   will-change: transform;
 }
 
 @keyframes friv-bg-drift {
-  0% {
-    transform: translate3d(-14px, -10px, 0) scale(1);
+  from {
+    transform: translate3d(0, 0, 0);
   }
-  100% {
-    transform: translate3d(14px, 12px, 0) scale(1.03);
+  to {
+    transform: translate3d(52px, 52px, 0);
   }
 }
 
@@ -149,8 +149,8 @@ header {
 }
 
 .carta--wordle {
-  --card-accent: oklch(54% 0.21 305);
-  --card-accent-soft: oklch(93% 0.06 305);
+  --card-accent: oklch(56% 0.16 202);
+  --card-accent-soft: oklch(93% 0.05 202);
 }
 
 .carta-icono {
