@@ -4,13 +4,13 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
-  width: min(272px, 74vw);
-  height: min(272px, 74vw);
-  gap: 10px;
+  width: min(268px, 72vw, 40dvh);
+  height: min(268px, 72vw, 40dvh);
+  gap: clamp(6px, 1.3dvh, 10px);
   border-radius: 50%;
   overflow: hidden;
   background-color: var(--simon-tray);
-  padding: 10px;
+  padding: clamp(6px, 1.3dvh, 10px);
   box-shadow: inset 0 2px 6px oklch(10% 0.02 258 / 0.35);
 }
 
@@ -52,17 +52,17 @@
 }
 
 .score {
-  margin-top: 1.2rem;
-  padding: 0.35rem 0.9rem;
+  margin-top: clamp(0.55rem, 1.5dvh, 1rem);
+  padding: 0.3rem 0.9rem;
   border-radius: var(--radius-pill);
   background-color: var(--bg-surface);
   border: 1.5px solid var(--border-subtle);
-  font-size: 0.98rem;
+  font-size: clamp(0.88rem, 1.7dvh, 0.98rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--ink-primary);
 }
 
 button.start {
-  margin-top: 1rem;
+  margin-top: clamp(0.5rem, 1.3dvh, 0.9rem);
 }

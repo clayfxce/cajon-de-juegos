@@ -71,9 +71,10 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-body);
@@ -89,12 +90,14 @@ button:focus-visible,
   outline-offset: 2px;
 }
 
-/* --- Estructura compartida de las pantallas de juego (Wireframe 2) --- */
+/* --- Estructura compartida de las pantallas de juego (Wireframe 2, sin scroll) --- */
 body.game-page {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: clamp(1.25rem, 4vw, 2.75rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+  min-height: 100dvh;
+  padding: clamp(0.65rem, 2dvh, 1.5rem) clamp(1rem, 4vw, 2.5rem);
+  overflow-x: hidden;
 }
 
 .game-topbar {
@@ -102,21 +105,22 @@ body.game-page {
   max-width: 960px;
   display: flex;
   align-items: center;
-  margin-bottom: clamp(1rem, 3vw, 1.75rem);
+  flex-shrink: 0;
+  margin-bottom: clamp(0.2rem, 0.8dvh, 0.65rem);
 }
 
 a.back {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--border-subtle);
   background-color: var(--bg-surface);
   color: var(--ink-primary);
   text-decoration: none;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 700;
   line-height: 1;
   box-shadow: var(--ledge-surface);
@@ -136,31 +140,24 @@ a.back:active {
   box-shadow: none;
 }
 
-.game-header {
-  text-align: center;
-  margin-bottom: 1.5rem;
-}
-
-.game-header h1,
 body.game-page > h1 {
-  margin: 0 0 0.35rem;
+  margin: auto 0 clamp(0.15rem, 0.5dvh, 0.35rem);
   font-family: var(--font-display);
-  font-size: clamp(1.85rem, 4vw, 2.4rem);
+  font-size: clamp(1.45rem, 3.4dvh, 2.2rem);
   font-weight: 800;
+  line-height: 1.1;
   letter-spacing: -0.025em;
   color: var(--ink-primary);
   text-align: center;
 }
 
-.game-header #status,
-.game-header .status,
 #status,
 .status {
-  margin: 0 0 1.5rem;
-  font-size: 1.05rem;
+  margin: 0 0 clamp(0.55rem, 1.6dvh, 1.15rem);
+  font-size: clamp(0.88rem, 1.8dvh, 1.04rem);
   font-weight: 500;
   color: var(--ink-secondary);
-  min-height: 1.4em;
+  min-height: 1.35em;
   text-align: center;
 }
 
@@ -168,22 +165,23 @@ body.game-page > h1 {
   background-color: var(--bg-recessed);
   border: 1.5px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  padding: clamp(0.85rem, 2.5vw, 1.25rem);
+  padding: clamp(0.55rem, 1.6dvh, 1.1rem);
+  flex-shrink: 0;
 }
 
 .btn-primary,
 .btn-reset,
 button.reset,
 button.start {
-  margin-top: 1.75rem;
-  min-width: 164px;
-  padding: 0.78rem 1.75rem;
+  margin: clamp(0.65rem, 1.8dvh, 1.35rem) 0 auto;
+  min-width: 156px;
+  padding: clamp(0.55rem, 1.3dvh, 0.75rem) 1.6rem;
   border: none;
   border-radius: var(--radius-md);
   background-color: var(--accent-primary);
   color: var(--accent-primary-ink);
   font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: clamp(0.92rem, 1.8dvh, 1rem);
   font-weight: 700;
   letter-spacing: 0.01em;
   cursor: pointer;

@@ -2,9 +2,9 @@
 
 .board {
   display: grid;
-  grid-template-columns: repeat(3, clamp(78px, 22vw, 102px));
-  grid-template-rows: repeat(3, clamp(78px, 22vw, 102px));
-  gap: 10px;
+  grid-template-columns: repeat(3, clamp(68px, min(22vw, 15.5dvh), 102px));
+  grid-template-rows: repeat(3, clamp(68px, min(22vw, 15.5dvh), 102px));
+  gap: clamp(6px, 1.2dvh, 10px);
 }
 
 .cell {
@@ -16,7 +16,7 @@
   border-radius: var(--radius-md);
   box-shadow: var(--ledge-surface);
   font-family: var(--font-display);
-  font-size: clamp(2.1rem, 6vw, 2.75rem);
+  font-size: clamp(1.9rem, min(6vw, 5dvh), 2.75rem);
   font-weight: 800;
   color: var(--ink-primary);
   cursor: pointer;
