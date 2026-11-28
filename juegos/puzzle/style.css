@@ -2,20 +2,20 @@
 
 .board {
   display: grid;
-  grid-template-columns: repeat(3, clamp(68px, min(22vw, 15.5dvh), 94px));
-  grid-template-rows: repeat(3, clamp(68px, min(22vw, 15.5dvh), 94px));
+  grid-template-columns: repeat(3, clamp(68px, min(22vw, 15.2dvh), 92px));
+  grid-template-rows: repeat(3, clamp(68px, min(22vw, 15.2dvh), 92px));
   gap: clamp(6px, 1.1dvh, 8px);
 }
 
 .tile {
-  background-color: var(--bg-surface);
+  background: linear-gradient(180deg, oklch(100% 0 0) 0%, oklch(96% 0.01 300) 100%);
   color: var(--ink-primary);
-  border: 1.5px solid var(--border-subtle);
+  border: 2px solid var(--frame-white);
   border-radius: var(--radius-md);
   box-shadow: var(--ledge-surface);
   font-family: var(--font-display);
   font-size: clamp(1.5rem, min(5vw, 4.2dvh), 2.1rem);
-  font-weight: 800;
+  font-weight: 900;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition: transform var(--transition-fast), border-color var(--transition-fast),
@@ -23,20 +23,20 @@
 }
 
 .tile:hover:not(.empty) {
-  background-color: var(--accent-primary-soft);
-  border-color: var(--accent-primary);
-  color: var(--accent-primary);
-  transform: translateY(-1px);
+  background: var(--friv-gold);
+  border-color: var(--frame-white);
+  color: var(--friv-gold-ink);
+  transform: translateY(-2px);
 }
 
 .tile:active:not(.empty) {
-  transform: translateY(1px);
+  transform: translateY(2px);
   box-shadow: none;
 }
 
 .tile.empty {
-  background-color: oklch(88% 0.015 246);
-  border: 1.5px dashed var(--border-strong);
-  box-shadow: inset 0 2px 4px oklch(30% 0.02 252 / 0.08);
+  background-color: oklch(23% 0.14 302);
+  border: 2px dashed oklch(65% 0.12 302 / 0.65);
+  box-shadow: inset 0 2px 6px oklch(14% 0.09 302 / 0.6);
   cursor: default;
 }

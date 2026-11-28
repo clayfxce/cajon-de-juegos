@@ -21,20 +21,23 @@ header {
 }
 
 #cajon-titulo {
-  color: var(--ink-primary);
+  color: var(--friv-gold);
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(1.9rem, min(4.8vw, 5.2dvh), 3.35rem);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
+  font-weight: 900;
+  font-size: clamp(1.95rem, min(4.8vw, 5.2dvh), 3.35rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-shadow: 0 4px 0 var(--shadow-purple);
   max-width: 14ch;
   margin: 0 0 clamp(0.35rem, 1dvh, 0.65rem);
 }
 
 #cajon-descripcion {
-  color: var(--ink-secondary);
+  color: var(--ink-muted-on-purple);
   font-size: clamp(0.94rem, min(1.8vw, 2dvh), 1.1rem);
+  font-weight: 600;
   line-height: 1.5;
+  text-shadow: 0 2px 0 var(--shadow-purple);
   max-width: 48ch;
   margin: 0;
 }
@@ -54,40 +57,9 @@ header {
   }
 }
 
-@media (max-width: 520px) {
-  .cajon {
-    grid-template-columns: 1fr;
-    gap: 0.55rem;
-  }
-
-  .carta {
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 34px 1fr;
-    grid-template-rows: auto auto;
-    column-gap: 0.75rem;
-    align-items: center;
-    padding: 0.7rem 0.9rem;
-  }
-
-  .carta-icono {
-    grid-row: 1 / 3;
-    margin-bottom: 0;
-  }
-
-  .carta-titulo {
-    margin: 0 0 0.12rem;
-    font-size: 1rem;
-  }
-
-  .carta-descripcion {
-    font-size: 0.82rem;
-    line-height: 1.35;
-  }
-}
-
 /* /////////////////////////// */
 /* ////////// CARTA ////////// */
+/* Mosaico Friv: marco blanco grueso, brillo superior y sombra arcade púrpura */
 .carta {
   --card-accent: var(--accent-primary);
   --card-accent-soft: var(--accent-primary-soft);
@@ -97,31 +69,35 @@ header {
   flex-direction: column;
   justify-content: flex-start;
   min-height: clamp(128px, 22dvh, 178px);
-  padding: clamp(0.9rem, 2dvh, 1.35rem) clamp(1rem, 2vw, 1.35rem);
-  background-color: var(--bg-surface);
+  padding: clamp(0.9rem, 2dvh, 1.3rem) clamp(1rem, 2vw, 1.3rem);
+  background: linear-gradient(180deg, oklch(100% 0 0) 0%, oklch(96.5% 0.012 300) 100%);
   color: var(--ink-primary);
   text-decoration: none;
-  border: 1.5px solid var(--border-subtle);
-  border-top: 4px solid var(--card-accent);
-  border-radius: var(--radius-md);
-  box-shadow: var(--ledge-surface);
+  border: 4px solid var(--frame-white);
+  border-radius: var(--radius-lg);
+  box-shadow:
+    inset 0 3px 0 oklch(100% 0 0 / 0.9),
+    inset 0 -4px 0 color-mix(in oklch, var(--card-accent) 26%, oklch(92% 0.02 300)),
+    var(--ledge-frame);
   transition: transform var(--transition-fast), border-color var(--transition-fast),
-    box-shadow var(--transition-fast), background-color var(--transition-fast);
+    box-shadow var(--transition-fast);
 }
 
 .carta:hover {
-  transform: translateY(-2px);
-  border-color: var(--card-accent);
-  background-color: var(--bg-surface-hover);
-  box-shadow: 0 5px 0 var(--card-accent);
+  transform: translateY(-4px) scale(1.02);
+  border-color: var(--friv-gold);
+  box-shadow:
+    0 0 0 3px oklch(86% 0.19 88 / 0.45),
+    inset 0 -4px 0 color-mix(in oklch, var(--card-accent) 32%, oklch(92% 0.02 300)),
+    0 8px 0 var(--shadow-purple);
 }
 
 .carta:active {
-  transform: translateY(1px);
-  box-shadow: 0 1px 0 var(--card-accent);
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--shadow-purple);
 }
 
-/* Acento discreto por juego usando tokens OKLCH */
+/* Acento alegre estilo Friv por cada juego */
 .carta--tictactoe {
   --card-accent: var(--accent-primary);
   --card-accent-soft: var(--accent-primary-soft);
@@ -138,46 +114,80 @@ header {
 }
 
 .carta--puzzle {
-  --card-accent: oklch(62% 0.16 78);
-  --card-accent-soft: oklch(94% 0.05 82);
+  --card-accent: oklch(72% 0.19 82);
+  --card-accent-soft: oklch(94% 0.08 86);
 }
 
 .carta--wordle {
-  --card-accent: oklch(48% 0.14 295);
-  --card-accent-soft: oklch(93% 0.04 295);
+  --card-accent: oklch(54% 0.21 305);
+  --card-accent-soft: oklch(93% 0.06 305);
 }
 
 .carta-icono {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: clamp(30px, 4.2dvh, 36px);
-  height: clamp(30px, 4.2dvh, 36px);
-  margin-bottom: clamp(0.5rem, 1.4dvh, 0.9rem);
+  width: clamp(34px, 4.6dvh, 42px);
+  height: clamp(34px, 4.6dvh, 42px);
+  margin-bottom: clamp(0.45rem, 1.3dvh, 0.8rem);
   border-radius: var(--radius-sm);
-  background-color: var(--card-accent-soft);
-  border: 1px solid color-mix(in oklch, var(--card-accent) 22%, transparent);
+  background-color: var(--card-accent);
+  border: 2px solid oklch(100% 0 0 / 0.85);
+  box-shadow: 0 2px 0 color-mix(in oklch, var(--card-accent) 65%, black);
 }
 
 .carta-icono img {
-  width: 17px;
-  height: 17px;
+  width: 19px;
+  height: 19px;
   object-fit: contain;
-  opacity: 0.86;
+  filter: brightness(0) invert(1);
 }
 
 .carta-titulo {
   font-family: var(--font-display);
-  font-size: clamp(1.08rem, 2.2dvh, 1.25rem);
-  font-weight: 700;
+  font-size: clamp(1.08rem, 2.2dvh, 1.28rem);
+  font-weight: 900;
   letter-spacing: -0.015em;
   color: var(--ink-primary);
-  margin: 0 0 0.3rem;
+  margin: 0 0 0.25rem;
 }
 
 .carta-descripcion {
   color: var(--ink-secondary);
-  font-size: clamp(0.86rem, 1.65dvh, 0.94rem);
-  line-height: 1.45;
+  font-size: clamp(0.84rem, 1.6dvh, 0.92rem);
+  font-weight: 500;
+  line-height: 1.42;
   margin: 0;
+}
+
+@media (max-width: 520px) {
+  .cajon {
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
+  }
+
+  .carta {
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 38px 1fr;
+    grid-template-rows: auto auto;
+    column-gap: 0.75rem;
+    align-items: center;
+    padding: 0.65rem 0.9rem;
+  }
+
+  .carta-icono {
+    grid-row: 1 / 3;
+    margin-bottom: 0;
+  }
+
+  .carta-titulo {
+    margin: 0 0 0.1rem;
+    font-size: 1rem;
+  }
+
+  .carta-descripcion {
+    font-size: 0.81rem;
+    line-height: 1.32;
+  }
 }

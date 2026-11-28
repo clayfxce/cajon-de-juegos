@@ -12,22 +12,22 @@
 
 .row {
   display: grid;
-  grid-template-columns: repeat(5, clamp(34px, min(12vw, 6.2dvh), 52px));
+  grid-template-columns: repeat(5, clamp(34px, min(12vw, 6.1dvh), 50px));
   gap: clamp(4px, 0.8dvh, 7px);
 }
 
 .tile {
-  width: clamp(34px, min(12vw, 6.2dvh), 52px);
-  height: clamp(34px, min(12vw, 6.2dvh), 52px);
-  background-color: var(--bg-surface);
+  width: clamp(34px, min(12vw, 6.1dvh), 50px);
+  height: clamp(34px, min(12vw, 6.1dvh), 50px);
+  background: linear-gradient(180deg, oklch(100% 0 0) 0%, oklch(96% 0.01 300) 100%);
   color: var(--ink-primary);
-  border: 1.5px solid var(--border-subtle);
+  border: 2px solid var(--frame-white);
   border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-weight: 800;
+  font-weight: 900;
   font-size: clamp(1.05rem, min(3.5vw, 2.8dvh), 1.45rem);
   text-transform: uppercase;
   user-select: none;
@@ -36,27 +36,27 @@
 }
 
 .tile.filled {
-  border-color: var(--border-strong);
-  box-shadow: var(--ledge-surface);
+  border-color: var(--friv-gold);
+  box-shadow: 0 3px 0 oklch(20% 0.12 302);
 }
 
 .tile.correct {
-  background-color: var(--state-success);
-  border-color: var(--state-success);
+  background: var(--state-success);
+  border-color: oklch(78% 0.18 142);
   color: var(--state-success-ink);
-  box-shadow: none;
+  box-shadow: 0 3px 0 oklch(42% 0.16 142);
 }
 
 .tile.present {
-  background-color: var(--state-warning);
-  border-color: oklch(68% 0.16 82);
+  background: var(--state-warning);
+  border-color: oklch(92% 0.15 90);
   color: var(--state-warning-ink);
-  box-shadow: none;
+  box-shadow: 0 3px 0 var(--friv-gold-ledge);
 }
 
 .tile.absent {
-  background-color: var(--state-absent);
-  border-color: var(--state-absent);
+  background: var(--state-absent);
+  border-color: oklch(54% 0.08 300);
   color: var(--state-absent-ink);
   box-shadow: none;
 }
@@ -79,14 +79,14 @@
 }
 
 .key {
-  background-color: var(--bg-surface);
+  background: linear-gradient(180deg, oklch(100% 0 0) 0%, oklch(94% 0.015 300) 100%);
   color: var(--ink-primary);
-  border: 1.5px solid var(--border-subtle);
+  border: 2px solid var(--frame-white);
   border-radius: var(--radius-sm);
-  box-shadow: 0 2px 0 var(--border-subtle);
+  box-shadow: 0 3px 0 var(--shadow-purple);
   padding: clamp(0.38rem, 1.05dvh, 0.62rem) 0.42rem;
-  font-family: var(--font-body);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 900;
   font-size: clamp(0.72rem, min(2.2vw, 1.6dvh), 0.88rem);
   cursor: pointer;
   min-width: clamp(25px, 7.2vw, 36px);
@@ -96,37 +96,39 @@
 }
 
 .key:hover {
-  background-color: var(--bg-surface-hover);
-  border-color: var(--border-strong);
+  border-color: var(--friv-gold);
+  transform: translateY(-1px);
 }
 
 .key:active {
-  transform: translateY(1px);
+  transform: translateY(2px);
   box-shadow: none;
 }
 
 .key.wide {
   min-width: clamp(46px, 12vw, 64px);
   padding-inline: 0.6rem;
+  background: linear-gradient(180deg, var(--friv-gold-hover) 0%, var(--friv-gold) 100%);
+  color: var(--friv-gold-ink);
 }
 
 .key.correct {
-  background-color: var(--state-success);
-  border-color: var(--state-success);
+  background: var(--state-success);
+  border-color: oklch(78% 0.18 142);
   color: var(--state-success-ink);
-  box-shadow: none;
+  box-shadow: 0 2px 0 oklch(40% 0.16 142);
 }
 
 .key.present {
-  background-color: var(--state-warning);
-  border-color: oklch(68% 0.16 82);
+  background: var(--state-warning);
+  border-color: oklch(92% 0.15 90);
   color: var(--state-warning-ink);
-  box-shadow: none;
+  box-shadow: 0 2px 0 var(--friv-gold-ledge);
 }
 
 .key.absent {
-  background-color: var(--state-absent);
-  border-color: var(--state-absent);
+  background: var(--state-absent);
+  border-color: oklch(54% 0.08 300);
   color: var(--state-absent-ink);
   box-shadow: none;
 }

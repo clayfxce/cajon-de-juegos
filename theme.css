@@ -1,67 +1,76 @@
 /* ==========================================================================
-   Cajón de juegos — Sistema centralizado de diseño y color (OKLCH)
-   Paleta: 60% Superficies claras (Mist/Porcelain) · 30% Tinta Indigo-Slate ·
-           10% Acento Cobalto + Estados semánticos de juego
+   Cajón de juegos — Tema estilo Friv Clásico (OKLCH)
+   Paleta: 60% Púrpura Friv · 30% Marcos blancos glossy & tinta oscura ·
+           10% Amarillo Friv, Verde Lima, Azul Arcade y Coral
    ========================================================================== */
 
 :root {
-  /* --- Superficies (60%) --- */
-  --bg-canvas: oklch(97.2% 0.008 245);
-  --bg-surface: oklch(99.6% 0.002 245);
-  --bg-surface-hover: oklch(98.5% 0.008 245);
-  --bg-recessed: oklch(92.2% 0.014 246);
-  --bg-card-back: oklch(34% 0.045 256);
+  /* --- Fondo Púrpura Friv (60%) --- */
+  --bg-canvas: oklch(34% 0.21 302);
+  --bg-canvas-light: oklch(42% 0.22 302);
+  --bg-canvas-dark: oklch(25% 0.17 302);
+  --bg-stage: oklch(28% 0.17 302);
 
-  /* --- Tinta y bordes (30%) --- */
-  --ink-primary: oklch(23% 0.035 258);
-  --ink-secondary: oklch(45% 0.028 255);
-  --ink-muted: oklch(54% 0.024 252);
-  --border-subtle: oklch(85.5% 0.016 248);
-  --border-strong: oklch(72% 0.025 252);
+  /* --- Superficies y marcos glossy (30%) --- */
+  --bg-surface: oklch(99.5% 0.004 300);
+  --bg-surface-hover: oklch(97.5% 0.015 90);
+  --bg-card-back: oklch(45% 0.21 308);
+  --frame-white: oklch(100% 0 0);
+  --shadow-purple: oklch(19% 0.13 302);
 
-  /* --- Acentos principales (10%) --- */
-  --accent-primary: oklch(50% 0.19 255);
-  --accent-primary-hover: oklch(44% 0.20 255);
-  --accent-primary-soft: oklch(93% 0.04 255);
-  --accent-primary-ink: oklch(99% 0.004 245);
+  /* --- Tinta y contraste --- */
+  --ink-on-purple: oklch(99% 0.005 300);
+  --ink-muted-on-purple: oklch(90% 0.04 300);
+  --ink-primary: oklch(22% 0.07 298);
+  --ink-secondary: oklch(42% 0.05 298);
+  --border-subtle: oklch(88% 0.02 300);
+  --border-strong: oklch(68% 0.10 300);
 
-  --accent-secondary: oklch(57% 0.20 26);
-  --accent-secondary-soft: oklch(94% 0.04 26);
+  /* --- Acentos Friv (10%) --- */
+  --friv-gold: oklch(86% 0.19 88);
+  --friv-gold-hover: oklch(90% 0.18 90);
+  --friv-gold-ledge: oklch(66% 0.18 76);
+  --friv-gold-ink: oklch(24% 0.06 50);
+
+  --accent-primary: oklch(55% 0.21 255);
+  --accent-primary-soft: oklch(93% 0.05 255);
+  --accent-secondary: oklch(58% 0.23 22);
+  --accent-secondary-soft: oklch(94% 0.05 22);
 
   /* --- Estados semánticos --- */
-  --state-success: oklch(50% 0.15 152);
-  --state-success-soft: oklch(92% 0.05 152);
-  --state-success-ink: oklch(99% 0.004 152);
+  --state-success: oklch(64% 0.21 142);
+  --state-success-soft: oklch(93% 0.07 142);
+  --state-success-ink: oklch(99% 0.005 142);
 
-  --state-warning: oklch(77% 0.16 82);
-  --state-warning-ink: oklch(23% 0.035 258);
+  --state-warning: oklch(84% 0.19 88);
+  --state-warning-ink: oklch(23% 0.06 55);
 
-  --state-absent: oklch(49% 0.022 252);
-  --state-absent-ink: oklch(99% 0.004 245);
+  --state-absent: oklch(43% 0.08 300);
+  --state-absent-ink: oklch(99% 0.005 300);
 
   /* --- Cuadrantes Simón dice --- */
-  --simon-tray: oklch(22% 0.035 258);
-  --simon-red: oklch(57% 0.21 26);
-  --simon-blue: oklch(53% 0.19 255);
-  --simon-yellow: oklch(79% 0.17 86);
-  --simon-green: oklch(56% 0.17 152);
+  --simon-tray: oklch(21% 0.11 302);
+  --simon-red: oklch(59% 0.24 24);
+  --simon-blue: oklch(57% 0.21 255);
+  --simon-yellow: oklch(85% 0.19 88);
+  --simon-green: oklch(64% 0.21 142);
 
-  /* --- Tipografía --- */
-  --font-display: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  /* --- Tipografía redondeada / arcade --- */
+  --font-display: 'Trebuchet MS', 'Segoe UI Rounded', 'Segoe UI', system-ui, sans-serif;
   --font-body: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-  /* --- Geometría y elevación táctil --- */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  /* --- Geometría Friv glossy --- */
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
   --radius-pill: 999px;
 
-  --ledge-surface: 0 3px 0 var(--border-subtle);
-  --ledge-accent: 0 4px 0 var(--accent-primary);
-  --ledge-button: 0 3px 0 oklch(36% 0.17 255);
+  --ledge-surface: 0 4px 0 oklch(78% 0.04 300);
+  --ledge-frame: 0 6px 0 var(--shadow-purple);
+  --ledge-gold: 0 4px 0 var(--friv-gold-ledge);
 
   /* --- Accesibilidad --- */
-  --focus-ring: 3px solid var(--accent-primary);
+  --focus-ring: 3px solid var(--friv-gold);
   --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -76,7 +85,12 @@ body {
   margin: 0;
   min-height: 100dvh;
   background-color: var(--bg-canvas);
-  color: var(--ink-primary);
+  background-image:
+    radial-gradient(circle at 50% 25%, var(--bg-canvas-light) 0%, transparent 62%),
+    radial-gradient(oklch(100% 0 0 / 0.08) 1.5px, transparent 1.5px),
+    linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-dark) 100%);
+  background-size: 100% 100%, 26px 26px, 100% 100%;
+  color: var(--ink-on-purple);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
 }
@@ -113,59 +127,61 @@ a.back {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: var(--radius-md);
-  border: 1.5px solid var(--border-subtle);
-  background-color: var(--bg-surface);
-  color: var(--ink-primary);
+  border: 3px solid var(--frame-white);
+  background: linear-gradient(180deg, var(--friv-gold-hover) 0%, var(--friv-gold) 100%);
+  color: var(--friv-gold-ink);
   text-decoration: none;
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 900;
   line-height: 1;
-  box-shadow: var(--ledge-surface);
-  transition: transform var(--transition-fast), border-color var(--transition-fast),
-    background-color var(--transition-fast), color var(--transition-fast);
+  box-shadow: 0 4px 0 var(--shadow-purple);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+    filter var(--transition-fast);
 }
 
 a.back:hover {
-  background-color: var(--accent-primary-soft);
-  border-color: var(--accent-primary);
-  color: var(--accent-primary);
-  transform: translateY(-1px);
+  transform: translateY(-2px) scale(1.04);
+  filter: brightness(1.05);
 }
 
 a.back:active {
-  transform: translateY(1px);
-  box-shadow: none;
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow-purple);
 }
 
 body.game-page > h1 {
   margin: auto 0 clamp(0.15rem, 0.5dvh, 0.35rem);
   font-family: var(--font-display);
-  font-size: clamp(1.45rem, 3.4dvh, 2.2rem);
-  font-weight: 800;
+  font-size: clamp(1.5rem, 3.5dvh, 2.3rem);
+  font-weight: 900;
   line-height: 1.1;
-  letter-spacing: -0.025em;
-  color: var(--ink-primary);
+  letter-spacing: -0.02em;
+  color: var(--friv-gold);
+  text-shadow: 0 3px 0 var(--shadow-purple);
   text-align: center;
 }
 
 #status,
 .status {
-  margin: 0 0 clamp(0.55rem, 1.6dvh, 1.15rem);
+  margin: 0 0 clamp(0.55rem, 1.6dvh, 1.1rem);
   font-size: clamp(0.88rem, 1.8dvh, 1.04rem);
-  font-weight: 500;
-  color: var(--ink-secondary);
+  font-weight: 600;
+  color: var(--ink-muted-on-purple);
+  text-shadow: 0 1px 0 var(--shadow-purple);
   min-height: 1.35em;
   text-align: center;
 }
 
 .game-stage {
-  background-color: var(--bg-recessed);
-  border: 1.5px solid var(--border-subtle);
+  background-color: var(--bg-stage);
+  border: 4px solid var(--frame-white);
   border-radius: var(--radius-lg);
   padding: clamp(0.55rem, 1.6dvh, 1.1rem);
+  box-shadow: var(--ledge-frame), inset 0 3px 10px oklch(15% 0.11 302 / 0.55);
   flex-shrink: 0;
 }
 
@@ -174,36 +190,36 @@ body.game-page > h1 {
 button.reset,
 button.start {
   margin: clamp(0.65rem, 1.8dvh, 1.35rem) 0 auto;
-  min-width: 156px;
-  padding: clamp(0.55rem, 1.3dvh, 0.75rem) 1.6rem;
-  border: none;
-  border-radius: var(--radius-md);
-  background-color: var(--accent-primary);
-  color: var(--accent-primary-ink);
-  font-family: var(--font-body);
-  font-size: clamp(0.92rem, 1.8dvh, 1rem);
-  font-weight: 700;
+  min-width: 164px;
+  padding: clamp(0.55rem, 1.3dvh, 0.75rem) 1.7rem;
+  border: 3px solid var(--frame-white);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(180deg, var(--friv-gold-hover) 0%, var(--friv-gold) 100%);
+  color: var(--friv-gold-ink);
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 1.9dvh, 1.05rem);
+  font-weight: 900;
   letter-spacing: 0.01em;
   cursor: pointer;
-  box-shadow: var(--ledge-button);
-  transition: background-color var(--transition-fast), transform var(--transition-fast),
-    box-shadow var(--transition-fast);
+  box-shadow: 0 5px 0 var(--shadow-purple);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+    filter var(--transition-fast);
 }
 
 .btn-primary:hover,
 .btn-reset:hover,
 button.reset:hover,
 button.start:hover {
-  background-color: var(--accent-primary-hover);
-  transform: translateY(-1px);
+  transform: translateY(-2px);
+  filter: brightness(1.05);
 }
 
 .btn-primary:active,
 .btn-reset:active,
 button.reset:active,
 button.start:active {
-  transform: translateY(2px);
-  box-shadow: none;
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--shadow-purple);
 }
 
 @media (prefers-reduced-motion: reduce) {
