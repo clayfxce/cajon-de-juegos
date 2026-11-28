@@ -1,83 +1,68 @@
-:root {
-  --bg: #1f3d2e;
-  --surface: #efe6cf;
-  --ink: #23261f;
-  --gold: #c99a2e;
-  --maroon: #7a3b3b;
-  --muted: #a9bfae;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--surface);
-  font-family: system-ui, sans-serif;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 3rem 1.5rem;
-}
-
-.back {
-  color: var(--muted);
-  text-decoration: none;
-  align-self: flex-start;
-  margin-bottom: 2rem;
-  font-size: 2rem;
-}
-
-h1 {
-  font-family: Georgia, serif;
-  font-size: 2rem;
-  margin: 0 0 0.3rem;
-}
-
-#status {
-  color: var(--muted);
-  margin-bottom: 1.8rem;
-  min-height: 1.4em;
-}
+@import url("../../theme.css");
 
 .pad {
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
-  width: 260px;
-  height: 260px;
-  gap: 8px;
+  width: min(272px, 74vw);
+  height: min(272px, 74vw);
+  gap: 10px;
   border-radius: 50%;
   overflow: hidden;
-  background: #14251b;
-  padding: 8px;
+  background-color: var(--simon-tray);
+  padding: 10px;
+  box-shadow: inset 0 2px 6px oklch(10% 0.02 258 / 0.35);
 }
 
 .pad button {
   border: none;
   cursor: pointer;
-  opacity: 0.55;
-  transition: opacity 0.1s ease;
+  opacity: 0.62;
+  transition: opacity 120ms ease, filter 120ms ease, transform 120ms ease;
 }
-.pad button.lit { opacity: 1; }
 
-#tl { background: #b0433f; border-radius: 100% 0 0 0; }
-#tr { background: #3f7cb0; border-radius: 0 100% 0 0; }
-#bl { background: #c9a02e; border-radius: 0 0 0 100%; }
-#br { background: #3f8c5a; border-radius: 0 0 100% 0; }
+.pad button:hover {
+  opacity: 0.78;
+}
 
-button.start {
-  margin-top: 2rem;
-  background: var(--gold);
-  color: var(--ink);
-  border: none;
-  padding: 0.6rem 1.4rem;
-  border-radius: 999px;
-  font-weight: 600;
-  cursor: pointer;
+.pad button.lit {
+  opacity: 1;
+  filter: brightness(1.22) saturate(1.15);
+  box-shadow: inset 0 0 0 3px oklch(100% 0 0 / 0.55);
+}
+
+#tl {
+  background-color: var(--simon-red);
+  border-radius: 100% 0 0 0;
+}
+
+#tr {
+  background-color: var(--simon-blue);
+  border-radius: 0 100% 0 0;
+}
+
+#bl {
+  background-color: var(--simon-yellow);
+  border-radius: 0 0 0 100%;
+}
+
+#br {
+  background-color: var(--simon-green);
+  border-radius: 0 0 100% 0;
 }
 
 .score {
-  margin-top: 0.6rem;
-  font-size: 1.1rem;
-  color: var(--gold);
+  margin-top: 1.2rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  font-size: 0.98rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-primary);
+}
+
+button.start {
+  margin-top: 1rem;
 }

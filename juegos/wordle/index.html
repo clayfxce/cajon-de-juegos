@@ -1,17 +1,24 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="../../src/iconos-web/w-solid.png">
-<title>Wordle</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../src/iconos-web/w-solid.png">
+  <title>Wordle</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <a class="back" href="../../index.html"><</a>
+<body class="game-page">
+  <div class="game-topbar">
+    <a class="back" href="../../index.html" aria-label="Volver al cajón de juegos">&lt;</a>
+  </div>
+
   <h1>Wordle</h1>
   <p id="status">Adivina la palabra de 5 letras</p>
-  <div class="grid" id="grid"></div>
+
+  <div class="game-stage">
+    <div class="grid" id="grid"></div>
+  </div>
+
   <div class="keyboard" id="keyboard"></div>
 
   <script src="function.js"></script>

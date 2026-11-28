@@ -1,22 +1,29 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" href="../../src/iconos-web/ring-solid.png">
-<title>Simón dice</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="../../src/iconos-web/ring-solid.png">
+  <title>Simón dice</title>
+  <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <a class="back" href="../../index.html"><</a>
+<body class="game-page">
+  <div class="game-topbar">
+    <a class="back" href="../../index.html" aria-label="Volver al cajón de juegos">&lt;</a>
+  </div>
+
   <h1>Simón dice</h1>
   <p id="status">Presiona "Empezar" para ver la secuencia.</p>
-  <div class="pad">
-    <button id="tl" data-c="0"></button>
-    <button id="tr" data-c="1"></button>
-    <button id="bl" data-c="2"></button>
-    <button id="br" data-c="3"></button>
+
+  <div class="game-stage">
+    <div class="pad">
+      <button id="tl" data-c="0" aria-label="Rojo"></button>
+      <button id="tr" data-c="1" aria-label="Azul"></button>
+      <button id="bl" data-c="2" aria-label="Amarillo"></button>
+      <button id="br" data-c="3" aria-label="Verde"></button>
+    </div>
   </div>
+
   <div class="score" id="score">Ronda: 0</div>
   <button class="start" id="start">Empezar</button>
 

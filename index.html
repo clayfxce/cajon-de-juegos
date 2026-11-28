@@ -4,15 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="src/sackboy.png">
-    
-    <title>Cajon de juegos</title>
+    <title>Cajón de juegos</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="cuerpo">
         <!-- ///// titulo ///// -->
         <header>
-            <h1 id="cajon-titulo">Un cajon de juegos en HTML</h1>
+            <h1 id="cajon-titulo">Cajón de juegos en HTML.</h1>
             <p id="cajon-descripcion">Cinco juegos en HTML, desde nuestro servidor en Debian.</p>
         </header>
 
@@ -21,33 +20,48 @@
             <div class="cajon">
 
                 <!-- tic tac toe -->
-                <a class="carta" href="juegos/tictactoe/index.html">
-                    <h2 id="carta-titulo">Tic Tac Toe</h2>
-                    <p id="carta-descripcion">El clasico tres en raya de dos jugadores.</p>
+                <a class="carta carta--tictactoe" href="juegos/tictactoe/index.html">
+                    <span class="carta-icono" aria-hidden="true">
+                        <img src="src/iconos-web/hashtag-solid.png" alt="">
+                    </span>
+                    <h2 class="carta-titulo">Tic Tac Toe</h2>
+                    <p class="carta-descripcion">El clásico tres en raya de dos jugadores.</p>
                 </a>
 
                 <!-- simon dice -->
-                <a class="carta" href="juegos/simonsays/index.html">
-                    <h2 id="carta-titulo">Simon dice</h2>
-                    <p id="carta-descripcion">Repite la secuencia de colores antes de que se te olvide.</p>
+                <a class="carta carta--simon" href="juegos/simonsays/index.html">
+                    <span class="carta-icono" aria-hidden="true">
+                        <img src="src/iconos-web/ring-solid.png" alt="">
+                    </span>
+                    <h2 class="carta-titulo">Simón dice</h2>
+                    <p class="carta-descripcion">Repite la secuencia de colores antes de que se te olvide.</p>
                 </a>
 
                 <!-- memorama -->
-                <a class="carta" href="juegos/memorama/index.html">
-                    <h2 id="carta-titulo">Memorama</h2>
-                    <p id="carta-descripcion">Encuentra las parejas volteando cartas de dos en dos.</p>
+                <a class="carta carta--memorama" href="juegos/memorama/index.html">
+                    <span class="carta-icono" aria-hidden="true">
+                        <img src="src/iconos-web/shapes-solid.png" alt="">
+                    </span>
+                    <h2 class="carta-titulo">Memorama</h2>
+                    <p class="carta-descripcion">Encuentra las parejas volteando cartas de dos en dos.</p>
                 </a>
 
                 <!-- puzzle -->
-                <a class="carta" href="juegos/puzzle/index.html">
-                    <h2 id="carta-titulo">Puzzle deslizante</h2>
-                    <p id="carta-descripcion">Ordena las piezas moviéndolas hacia el espacio vacío.</p>
+                <a class="carta carta--puzzle" href="juegos/puzzle/index.html">
+                    <span class="carta-icono" aria-hidden="true">
+                        <img src="src/iconos-web/puzzle-piece-solid.png" alt="">
+                    </span>
+                    <h2 class="carta-titulo">Puzzle deslizante</h2>
+                    <p class="carta-descripcion">Ordena las piezas moviéndolas hacia el espacio vacío.</p>
                 </a>
 
                 <!-- wordle -->
-                <a class="carta" href="juegos/wordle/index.html">
-                    <h2 id="carta-titulo">Wordle</h2>
-                    <p id="carta-descripcion">Adivina la palabra de cinco letras en seis intentos.</p>
+                <a class="carta carta--wordle" href="juegos/wordle/index.html">
+                    <span class="carta-icono" aria-hidden="true">
+                        <img src="src/iconos-web/w-solid.png" alt="">
+                    </span>
+                    <h2 class="carta-titulo">Wordle</h2>
+                    <p class="carta-descripcion">Adivina la palabra de cinco letras en seis intentos.</p>
                 </a>
             </div>
         </main>

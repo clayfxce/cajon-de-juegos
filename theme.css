@@ -1,0 +1,218 @@
+/* ==========================================================================
+   Cajón de juegos — Sistema centralizado de diseño y color (OKLCH)
+   Paleta: 60% Superficies claras (Mist/Porcelain) · 30% Tinta Indigo-Slate ·
+           10% Acento Cobalto + Estados semánticos de juego
+   ========================================================================== */
+
+:root {
+  /* --- Superficies (60%) --- */
+  --bg-canvas: oklch(97.2% 0.008 245);
+  --bg-surface: oklch(99.6% 0.002 245);
+  --bg-surface-hover: oklch(98.5% 0.008 245);
+  --bg-recessed: oklch(92.2% 0.014 246);
+  --bg-card-back: oklch(34% 0.045 256);
+
+  /* --- Tinta y bordes (30%) --- */
+  --ink-primary: oklch(23% 0.035 258);
+  --ink-secondary: oklch(45% 0.028 255);
+  --ink-muted: oklch(54% 0.024 252);
+  --border-subtle: oklch(85.5% 0.016 248);
+  --border-strong: oklch(72% 0.025 252);
+
+  /* --- Acentos principales (10%) --- */
+  --accent-primary: oklch(50% 0.19 255);
+  --accent-primary-hover: oklch(44% 0.20 255);
+  --accent-primary-soft: oklch(93% 0.04 255);
+  --accent-primary-ink: oklch(99% 0.004 245);
+
+  --accent-secondary: oklch(57% 0.20 26);
+  --accent-secondary-soft: oklch(94% 0.04 26);
+
+  /* --- Estados semánticos --- */
+  --state-success: oklch(50% 0.15 152);
+  --state-success-soft: oklch(92% 0.05 152);
+  --state-success-ink: oklch(99% 0.004 152);
+
+  --state-warning: oklch(77% 0.16 82);
+  --state-warning-ink: oklch(23% 0.035 258);
+
+  --state-absent: oklch(49% 0.022 252);
+  --state-absent-ink: oklch(99% 0.004 245);
+
+  /* --- Cuadrantes Simón dice --- */
+  --simon-tray: oklch(22% 0.035 258);
+  --simon-red: oklch(57% 0.21 26);
+  --simon-blue: oklch(53% 0.19 255);
+  --simon-yellow: oklch(79% 0.17 86);
+  --simon-green: oklch(56% 0.17 152);
+
+  /* --- Tipografía --- */
+  --font-display: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-body: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* --- Geometría y elevación táctil --- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --ledge-surface: 0 3px 0 var(--border-subtle);
+  --ledge-accent: 0 4px 0 var(--accent-primary);
+  --ledge-button: 0 3px 0 oklch(36% 0.17 255);
+
+  /* --- Accesibilidad --- */
+  --focus-ring: 3px solid var(--accent-primary);
+  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --- Foco visible accesible --- */
+a:focus-visible,
+button:focus-visible,
+.cell:focus-visible,
+.card:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* --- Estructura compartida de las pantallas de juego (Wireframe 2) --- */
+body.game-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(1.25rem, 4vw, 2.75rem) clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+.game-topbar {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  align-items: center;
+  margin-bottom: clamp(1rem, 3vw, 1.75rem);
+}
+
+a.back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  text-decoration: none;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: var(--ledge-surface);
+  transition: transform var(--transition-fast), border-color var(--transition-fast),
+    background-color var(--transition-fast), color var(--transition-fast);
+}
+
+a.back:hover {
+  background-color: var(--accent-primary-soft);
+  border-color: var(--accent-primary);
+  color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+a.back:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.game-header {
+  text-align: center;
+  margin-bottom: 1.5rem;
+}
+
+.game-header h1,
+body.game-page > h1 {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  text-align: center;
+}
+
+.game-header #status,
+.game-header .status,
+#status,
+.status {
+  margin: 0 0 1.5rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  min-height: 1.4em;
+  text-align: center;
+}
+
+.game-stage {
+  background-color: var(--bg-recessed);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: clamp(0.85rem, 2.5vw, 1.25rem);
+}
+
+.btn-primary,
+.btn-reset,
+button.reset,
+button.start {
+  margin-top: 1.75rem;
+  min-width: 164px;
+  padding: 0.78rem 1.75rem;
+  border: none;
+  border-radius: var(--radius-md);
+  background-color: var(--accent-primary);
+  color: var(--accent-primary-ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: var(--ledge-button);
+  transition: background-color var(--transition-fast), transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+.btn-primary:hover,
+.btn-reset:hover,
+button.reset:hover,
+button.start:hover {
+  background-color: var(--accent-primary-hover);
+  transform: translateY(-1px);
+}
+
+.btn-primary:active,
+.btn-reset:active,
+button.reset:active,
+button.start:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

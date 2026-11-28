@@ -1,55 +1,16 @@
-:root {
-  --bg: #1f3d2e;
-  --surface: #efe6cf;
-  --ink: #23261f;
-  --gold: #c99a2e;
-  --muted: #9fb3a4;
-  --back: #3a4a3f;
-}
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--surface);
-  font-family: system-ui, sans-serif;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 3rem 1.5rem;
-}
-
-a.back {
-  color: var(--muted);
-  text-decoration: none;
-  align-self: flex-start;
-  margin-bottom: 2rem;
-  font-size: 2rem;
-}
-
-h1 {
-  font-family: Georgia, serif;
-  font-size: 2rem;
-  margin: 0 0 0.3rem;
-}
-
-#status {
-  color: var(--muted);
-  margin-bottom: 1.8rem;
-}
+@import url("../../theme.css");
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(4, 76px);
-  grid-gap: 10px;
+  grid-template-columns: repeat(4, clamp(62px, 18vw, 82px));
+  gap: 10px;
 }
 
 .card {
-  width: 76px;
-  height: 76px;
+  width: clamp(62px, 18vw, 82px);
+  height: clamp(62px, 18vw, 82px);
   cursor: pointer;
+  perspective: 720px;
 }
 
 .inner {
@@ -57,43 +18,50 @@ h1 {
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
+  transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .card.flipped .inner,
-.card.matched .inner { transform: rotateY(180deg); }
+.card.matched .inner {
+  transform: rotateY(180deg);
+}
 
 .face {
   position: absolute;
   width: 100%;
   height: 100%;
   backface-visibility: hidden;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.8rem;
+  font-size: clamp(1.45rem, 4.5vw, 1.9rem);
+  user-select: none;
 }
 
 .face.back {
-  background: var(--back);
+  background-color: var(--bg-card-back);
+  border: 1.5px solid oklch(26% 0.04 258);
+  box-shadow: 0 3px 0 oklch(24% 0.04 258);
+  background-image: radial-gradient(oklch(100% 0 0 / 0.14) 1.5px, transparent 1.5px);
+  background-size: 12px 12px;
+}
+
+.card:hover:not(.flipped):not(.matched) .face.back {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary-hover);
 }
 
 .face.front {
-  background: var(--surface);
-  color: var(--ink);
+  background-color: var(--bg-surface);
+  color: var(--ink-primary);
+  border: 1.5px solid var(--border-subtle);
+  box-shadow: var(--ledge-surface);
   transform: rotateY(180deg);
 }
 
-.card.matched .face.front { background: #d8cfa9; }
-
-button.reset {
-  margin-top: 1.8rem;
-  background: var(--gold);
-  color: var(--ink);
-  border: none;
-  padding: 0.6rem 1.4rem;
-  border-radius: 999px;
-  font-family: system-ui, sans-serif;
-  font-weight: 600;
-  cursor: pointer;
+.card.matched .face.front {
+  background-color: var(--state-success-soft);
+  border-color: var(--state-success);
+  box-shadow: 0 3px 0 color-mix(in oklch, var(--state-success) 55%, transparent);
 }
