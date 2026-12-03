@@ -4,6 +4,7 @@ body.home-page {
   display: flex;
   flex-direction: column;
   width: 100%;
+  min-height: 100dvh;
   height: 100dvh;
   overflow: hidden;
   padding: 0;
@@ -14,6 +15,7 @@ body.home-page {
     radial-gradient(oklch(100% 0 0 / 0.10) 1.5px, transparent 1.5px),
     linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-dark) 100%);
   background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
+  background-repeat: no-repeat, no-repeat, repeat, no-repeat;
 }
 
 /* //////////////////////////// */
@@ -31,7 +33,7 @@ body.home-page {
   gap: 0.75rem;
   background: transparent;
   padding:
-    calc(12px + env(safe-area-inset-top))
+    calc(16px + env(safe-area-inset-top))
     clamp(1rem, 4vw, 2rem)
     10px;
 }
@@ -99,19 +101,21 @@ body.home-page {
 .home-scroll {
   flex: 1;
   min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   padding:
-    6px
+    8px
     clamp(1rem, 4vw, 2rem)
-    calc(18px + env(safe-area-inset-bottom));
+    calc(20px + env(safe-area-inset-bottom));
 }
 
 .cuerpo {
   width: 100%;
   max-width: 920px;
-  margin: 0 auto;
+  margin: auto;
 }
 
 .hero {
@@ -251,7 +255,7 @@ body.home-page {
   display: block;
 }
 
-/* Móvil: estrictamente 2 columnas compactas y cuadradas + 5ta tarjeta destacada */
+/* Móvil: estrictamente 2 columnas compactas y cuadradas del mismo tamaño */
 @media (max-width: 780px) {
   .cajon {
     display: grid;
@@ -268,24 +272,6 @@ body.home-page {
 
   .cartoon-svg {
     max-width: 84px;
-  }
-
-  .carta:last-child {
-    grid-column: 1 / -1;
-    aspect-ratio: 2.1 / 1;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.85rem;
-    padding: 0.85rem 1.1rem;
-  }
-
-  .carta:last-child .carta-art {
-    margin-top: 0;
-    justify-content: flex-end;
-  }
-
-  .carta:last-child .cartoon-svg {
-    max-width: 108px;
   }
 }
 
