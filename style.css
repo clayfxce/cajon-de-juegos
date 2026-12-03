@@ -93,6 +93,12 @@ body.home-page::before {
   color: var(--ink-secondary);
 }
 
+.home-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .trophy-btn {
   display: inline-flex;
   align-items: center;
@@ -114,6 +120,33 @@ body.home-page::before {
 .trophy-btn:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--shadow-purple);
+}
+
+.share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-pill);
+  border: 3px solid var(--frame-white);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 4px 0 var(--shadow-purple);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.share-btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--shadow-purple);
+}
+
+.ios-share-svg {
+  width: 19px;
+  height: 19px;
+  display: block;
 }
 
 /* //////////////////////////// */
@@ -221,7 +254,8 @@ body.home-page::before {
 
 @media (hover: hover) {
   .profile-pill:hover,
-  .trophy-btn:hover {
+  .trophy-btn:hover,
+  .share-btn:hover {
     transform: translateY(-2px);
   }
 
@@ -564,4 +598,81 @@ body.home-page::before {
   background: var(--accent-primary-soft);
   border-color: var(--accent-primary);
   color: var(--accent-primary);
+}
+
+/* Modal Compartir + QR */
+.share-link-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.share-link-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.58rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 2.5px solid var(--border-subtle);
+  background: oklch(96.5% 0.01 300);
+  color: var(--ink-primary);
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.share-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  border: 2.5px solid var(--friv-gold-ledge);
+  background: linear-gradient(180deg, var(--friv-gold-hover) 0%, var(--friv-gold) 100%);
+  color: var(--friv-gold-ink);
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--friv-gold-ledge);
+}
+
+.share-copy-btn.is-copied {
+  background: var(--state-success);
+  border-color: oklch(45% 0.16 142);
+  box-shadow: 0 3px 0 oklch(45% 0.16 142);
+  color: var(--frame-white);
+}
+
+.share-copy-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.share-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.share-qr-card {
+  padding: 10px;
+  border-radius: var(--radius-md);
+  background: var(--frame-white);
+  border: 3px solid var(--border-subtle);
+  box-shadow: 0 4px 0 var(--border-subtle);
+}
+
+.share-qr-svg {
+  width: 176px;
+  height: 176px;
+  display: block;
+}
+
+.share-qr-hint {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-secondary);
 }
