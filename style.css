@@ -8,14 +8,7 @@ body.home-page {
   height: 100dvh;
   overflow: hidden;
   padding: 0;
-  background-color: var(--bg-canvas);
-  background-image:
-    radial-gradient(circle at 28% 24%, oklch(50% 0.22 302 / 0.55) 0%, transparent 52%),
-    radial-gradient(circle at 76% 72%, oklch(46% 0.21 290 / 0.42) 0%, transparent 55%),
-    radial-gradient(oklch(100% 0 0 / 0.10) 1.5px, transparent 1.5px),
-    linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-dark) 100%);
-  background-size: 100% 100%, 100% 100%, 26px 26px, 100% 100%;
-  background-repeat: no-repeat, no-repeat, repeat, no-repeat;
+  background: transparent;
 }
 
 /* //////////////////////////// */
@@ -255,23 +248,59 @@ body.home-page {
   display: block;
 }
 
-/* Móvil: estrictamente 2 columnas compactas y cuadradas del mismo tamaño */
+/* Móvil: 2 columnas compactas para que las 5 tarjetas quepan sin scroll */
 @media (max-width: 780px) {
+  .home-topbar {
+    padding:
+      calc(16px + env(safe-area-inset-top))
+      16px
+      6px;
+  }
+
+  .home-scroll {
+    padding:
+      4px
+      16px
+      calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .hero {
+    margin-bottom: 10px;
+  }
+
+  #cajon-titulo {
+    font-size: 1.65rem;
+    line-height: 1.1;
+    margin: 0 0 4px;
+  }
+
+  #cajon-descripcion {
+    font-size: 0.86rem;
+    line-height: 1.35;
+  }
+
   .cajon {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
+    gap: 10px;
   }
 
   .carta {
     min-height: 0;
-    aspect-ratio: 1 / 1.05;
-    padding: 0.8rem;
+    aspect-ratio: 1.32 / 1;
+    padding: 12px;
     overflow: hidden;
   }
 
+  .carta-art {
+    margin-top: 4px;
+  }
+
   .cartoon-svg {
-    max-width: 84px;
+    width: 48px;
+    height: 48px;
+    max-width: 48px;
+    max-height: 48px;
   }
 }
 
