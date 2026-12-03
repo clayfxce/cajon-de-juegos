@@ -161,7 +161,10 @@ body.home-page {
   text-decoration: none;
   border: 4px solid var(--frame-white);
   border-radius: var(--radius-lg);
-  box-shadow: var(--ledge-frame);
+  box-shadow:
+    inset 0 3px 0 oklch(100% 0 0 / 0.9),
+    inset 0 -5px 0 color-mix(in oklch, var(--card-accent) 30%, oklch(92% 0.02 300)),
+    var(--ledge-frame);
   cursor: pointer;
   touch-action: manipulation;
   transform: translateZ(0);
@@ -193,7 +196,10 @@ body.home-page {
   .carta:hover {
     transform: translate3d(0, -3px, 0);
     border-color: var(--friv-gold);
-    box-shadow: 0 8px 0 var(--shadow-purple);
+    box-shadow:
+      inset 0 3px 0 oklch(100% 0 0 / 0.9),
+      inset 0 -5px 0 color-mix(in oklch, var(--card-accent) 36%, oklch(92% 0.02 300)),
+      0 8px 0 var(--shadow-purple);
   }
 }
 
@@ -224,11 +230,7 @@ body.home-page {
 }
 
 .carta-accent-bar {
-  display: block;
-  width: 40px;
-  height: 5px;
-  border-radius: var(--radius-pill);
-  background-color: var(--card-accent);
+  display: none;
 }
 
 .carta-art {
@@ -248,65 +250,67 @@ body.home-page {
   display: block;
 }
 
-/* Móvil: 2 columnas compactas para que las 5 tarjetas quepan sin scroll */
+/* Móvil: 2 columnas compactas sin scroll y cabecera más baja */
 @media (max-width: 780px) {
   .home-topbar {
     padding:
-      calc(24px + env(safe-area-inset-top))
+      max(56px, calc(34px + env(safe-area-inset-top)))
       16px
       6px;
   }
 
   .home-scroll {
+    overflow: hidden;
+    touch-action: none;
     padding:
-      4px
+      2px
       16px
-      calc(14px + env(safe-area-inset-bottom));
+      calc(10px + env(safe-area-inset-bottom));
   }
 
   .hero {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   #cajon-titulo {
-    font-size: 1.65rem;
-    line-height: 1.1;
-    margin: 0 0 4px;
+    font-size: 1.5rem;
+    line-height: 1.08;
+    margin: 0 0 2px;
   }
 
   #cajon-descripcion {
-    font-size: 0.86rem;
-    line-height: 1.35;
+    font-size: 0.82rem;
+    line-height: 1.3;
   }
 
   .cajon {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 10px;
+    gap: 8px;
   }
 
   .carta {
     min-height: 0;
-    aspect-ratio: 1.32 / 1;
-    padding: 12px;
+    aspect-ratio: 1.48 / 1;
+    padding: 10px 12px;
     overflow: hidden;
   }
 
   .carta-art {
-    margin-top: 4px;
+    margin-top: 2px;
   }
 
   .cartoon-svg {
-    width: 48px;
-    height: 48px;
-    max-width: 48px;
-    max-height: 48px;
+    width: 44px;
+    height: 44px;
+    max-width: 44px;
+    max-height: 44px;
   }
 }
 
 @media all and (display-mode: standalone) {
   .home-topbar {
-    padding-top: max(68px, calc(26px + env(safe-area-inset-top)));
+    padding-top: max(84px, calc(38px + env(safe-area-inset-top)));
   }
 }
 

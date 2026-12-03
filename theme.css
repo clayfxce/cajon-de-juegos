@@ -93,7 +93,10 @@ textarea {
 html {
   margin: 0;
   width: 100%;
+  height: 100%;
   min-height: calc(100% + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  overflow: hidden;
+  overscroll-behavior: none;
   background-color: var(--bg-canvas-dark);
   background-image:
     radial-gradient(circle at 50% 25%, var(--bg-canvas-light) 0%, transparent 62%),
@@ -178,9 +181,15 @@ body.game-page {
     calc(clamp(0.75rem, 2.2dvh, 1.5rem) + env(safe-area-inset-bottom));
 }
 
+@media (max-width: 780px) {
+  body.game-page {
+    padding-top: max(56px, calc(34px + env(safe-area-inset-top)));
+  }
+}
+
 @media all and (display-mode: standalone) {
   body.game-page {
-    padding-top: max(68px, calc(26px + env(safe-area-inset-top)));
+    padding-top: max(84px, calc(38px + env(safe-area-inset-top)));
   }
 }
 
