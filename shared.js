@@ -416,7 +416,33 @@
     return new URLSearchParams(window.location.search).get(name);
   }
 
-  // Intercepta botones de regreso en pantallas de juego para transición suave
+  async function syncLocalScoresToServer() {
+    const profile = getProfile();
+    const local = getLocalScoresData();
+    const entries = Object.entries(local.best || {}).filter(
+      ([game, score]) => GAMES[game] && Number(score) > 0
+    );
+    if (entries.length === 0) return;
+
+    await Promise.allSettled(
+      entries.map(([game, score]) =>
+        fetch('/api/scores', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: profile.userId,
+            username: profile.username,
+            avatar: profile.avatar,
+            color: profile.color,
+            game,
+            score: Math.round(Number(score))
+          })
+        }).catch(() => {})
+      )
+    );
+  }
+
+  // Intercepta botones de regreso en pantallas de juego y sincroniza puntajes locales al iniciar
   document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('a.back').forEach((link) => {
       link.addEventListener('click', (e) => {
@@ -425,6 +451,8 @@
         navigateTo(link.getAttribute('href'));
       });
     });
+
+    syncLocalScoresToServer();
   });
 
   global.CajonShared = {
@@ -436,6 +464,7 @@
     getLocalScoresData,
     recordScore,
     fetchGlobalScores,
+    syncLocalScoresToServer,
     openSharedModal,
     closeSharedModal,
     showEndModal,
