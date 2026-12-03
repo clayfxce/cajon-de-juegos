@@ -1,3 +1,4 @@
+const S = window.CajonShared;
 const pads = [
   document.getElementById('tl'),
   document.getElementById('tr'),
@@ -7,31 +8,48 @@ const pads = [
 const statusEl = document.getElementById('status');
 const scoreEl = document.getElementById('score');
 const startBtn = document.getElementById('start');
+const stageEl = document.getElementById('stage');
+const modeBadge = document.getElementById('modeBadge');
+const gameScoreBtn = document.getElementById('gameScoreBtn');
+
+const mode = S.getQueryParam('mode') === 'fast' ? 'fast' : 'normal';
+const LIGHT_MS = mode === 'fast' ? 220 : 400;
+const GAP_MS = mode === 'fast' ? 90 : 150;
+const MULTIPLIER = mode === 'fast' ? 1.5 : 1;
+
+modeBadge.textContent = mode === 'fast' ? 'Rápido x1.5' : 'Normal';
 
 let sequence = [];
 let userStep = 0;
 let accepting = false;
+let runId = 0;
 
-function lightUp(i, duration = 400) {
-  return new Promise(resolve => {
+function lightUp(i, duration = LIGHT_MS, gap = GAP_MS) {
+  return new Promise((resolve) => {
     pads[i].classList.add('lit');
     setTimeout(() => {
       pads[i].classList.remove('lit');
-      setTimeout(resolve, 150);
+      setTimeout(resolve, gap);
     }, duration);
   });
 }
 
 async function playSequence() {
+  const myRun = runId;
   accepting = false;
   statusEl.textContent = 'Observa la secuencia...';
-  await new Promise(r => setTimeout(r, 500));
+  await new Promise((r) => setTimeout(r, mode === 'fast' ? 320 : 500));
+  if (myRun !== runId) return;
+
   for (const step of sequence) {
-    await lightUp(step);
+    if (myRun !== runId) return;
+    await lightUp(step, LIGHT_MS, GAP_MS);
   }
+  if (myRun !== runId) return;
+
   userStep = 0;
   accepting = true;
-  statusEl.textContent = 'Tu turno...';
+  statusEl.textContent = '¡Tu turno!';
 }
 
 function nextRound() {
@@ -40,26 +58,58 @@ function nextRound() {
   playSequence();
 }
 
-function handlePad(i) {
+function startNewGame() {
+  runId++;
+  sequence = [];
+  userStep = 0;
+  accepting = false;
+  pads.forEach((p) => p.classList.remove('lit'));
+  stageEl.classList.remove('is-shaking');
+  nextRound();
+}
+
+async function handlePad(i) {
   if (!accepting) return;
-  lightUp(i, 200);
+  lightUp(i, Math.min(200, LIGHT_MS), 60);
+
   if (sequence[userStep] !== i) {
     accepting = false;
-    statusEl.textContent = `Fallaste :/`;
-    sequence = [];
-    scoreEl.textContent = 'Ronda: 0';
+    const completedRounds = Math.max(0, sequence.length - 1);
+    const points = Math.round(completedRounds * 100 * MULTIPLIER);
+
+    stageEl.classList.remove('is-shaking');
+    void stageEl.offsetWidth;
+    stageEl.classList.add('is-shaking');
+    statusEl.textContent = '¡Fallaste!';
+
+    const saved = await S.recordScore('simonsays', points, { mode });
+    setTimeout(() => {
+      S.showEndModal({
+        game: 'simonsays',
+        outcome: completedRounds > 0 ? 'win' : 'lose',
+        title: completedRounds > 0 ? `¡Llegaste a la ronda ${sequence.length}!` : '¡Fallaste!',
+        subtitle: `Superaste ${completedRounds} ronda${completedRounds === 1 ? '' : 's'}.`,
+        score: points,
+        isNewRecord: saved.isNewRecord,
+        onReplay: startNewGame
+      });
+    }, 420);
     return;
   }
+
   userStep++;
   if (userStep === sequence.length) {
     accepting = false;
-    statusEl.textContent = 'Bien hecho.';
-    setTimeout(nextRound, 900);
+    statusEl.textContent = '¡Bien hecho!';
+    const myRun = runId;
+    setTimeout(() => {
+      if (myRun === runId) nextRound();
+    }, mode === 'fast' ? 600 : 850);
   }
 }
 
 pads.forEach((pad, i) => pad.addEventListener('click', () => handlePad(i)));
-startBtn.addEventListener('click', () => {
-  sequence = [];
-  nextRound();
+startBtn.addEventListener('click', startNewGame);
+gameScoreBtn.addEventListener('click', () => {
+  S.showScoreboardModal({ initialGame: 'simonsays', initialTab: 'global' });
 });

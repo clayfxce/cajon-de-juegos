@@ -15,10 +15,18 @@ body.game-page > h1 {
 }
 
 .board {
+  --tile-size: clamp(68px, min(22vw, 15dvh), 92px);
   display: grid;
-  grid-template-columns: repeat(3, clamp(68px, min(22vw, 15.2dvh), 92px));
-  grid-template-rows: repeat(3, clamp(68px, min(22vw, 15.2dvh), 92px));
+  grid-template-columns: repeat(3, var(--tile-size));
+  grid-template-rows: repeat(3, var(--tile-size));
   gap: clamp(6px, 1.1dvh, 8px);
+}
+
+.board.board--4x4 {
+  --tile-size: clamp(54px, min(18vw, 11.2dvh), 72px);
+  grid-template-columns: repeat(4, var(--tile-size));
+  grid-template-rows: repeat(4, var(--tile-size));
+  gap: clamp(5px, 0.9dvh, 7px);
 }
 
 .tile {
@@ -28,19 +36,22 @@ body.game-page > h1 {
   border-radius: var(--radius-md);
   box-shadow: var(--ledge-surface);
   font-family: var(--font-display);
-  font-size: clamp(1.5rem, min(5vw, 4.2dvh), 2.1rem);
+  font-size: clamp(1.35rem, min(4.8vw, 3.8dvh), 2rem);
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: transform var(--transition-fast), border-color var(--transition-fast),
-    background-color var(--transition-fast);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.board--4x4 .tile {
+  font-size: clamp(1.1rem, min(4vw, 3dvh), 1.55rem);
+  border-radius: var(--radius-sm);
 }
 
 .tile:hover:not(.empty) {
   background: var(--friv-gold);
   border-color: var(--frame-white);
   color: var(--friv-gold-ink);
-  transform: translateY(-2px);
 }
 
 .tile:active:not(.empty) {

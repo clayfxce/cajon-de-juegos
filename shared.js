@@ -1,0 +1,443 @@
+(function (global) {
+  'use strict';
+
+  const PROFILE_KEY = 'cajon_profile_v1';
+  const SCORES_KEY = 'cajon_scores_v1';
+
+  const GAMES = {
+    tictactoe: { id: 'tictactoe', name: 'Tic Tac Toe', icon: 'fa-hashtag', color: '#3b82f6' },
+    simonsays: { id: 'simonsays', name: 'Simón dice', icon: 'fa-circle-dot', color: '#ef4444' },
+    memorama: { id: 'memorama', name: 'Memorama', icon: 'fa-clone', color: '#22c55e' },
+    puzzle: { id: 'puzzle', name: 'Puzzle', icon: 'fa-puzzle-piece', color: '#f59e0b' },
+    wordle: { id: 'wordle', name: 'Wordle', icon: 'fa-font', color: '#06b6d4' }
+  };
+
+  const AVATAR_ICONS = [
+    'fa-ghost', 'fa-robot', 'fa-dragon', 'fa-cat',
+    'fa-dog', 'fa-skull', 'fa-gamepad', 'fa-rocket',
+    'fa-bolt', 'fa-crown', 'fa-fire', 'fa-user-astronaut',
+    'fa-hat-wizard', 'fa-spider', 'fa-fish', 'fa-bug'
+  ];
+
+  const AVATAR_COLORS = [
+    '#3b82f6', '#ef4444', '#22c55e', '#f59e0b',
+    '#06b6d4', '#ec4899', '#8b5cf6', '#14b8a6'
+  ];
+
+  function createUserId() {
+    return 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  }
+
+  function getDefaultProfile() {
+    return {
+      userId: createUserId(),
+      username: 'Invitado',
+      avatar: 'fa-gamepad',
+      color: '#3b82f6',
+      firstVisitDone: false
+    };
+  }
+
+  function getProfile() {
+    try {
+      const raw = localStorage.getItem(PROFILE_KEY);
+      if (!raw) {
+        const def = getDefaultProfile();
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(def));
+        return def;
+      }
+      const parsed = JSON.parse(raw);
+      return {
+        ...getDefaultProfile(),
+        ...parsed,
+        username: (parsed.username || 'Invitado').toString().trim().slice(0, 14) || 'Invitado'
+      };
+    } catch {
+      return getDefaultProfile();
+    }
+  }
+
+  function saveProfile(updates) {
+    const current = getProfile();
+    const next = {
+      ...current,
+      ...updates,
+      username: (updates.username !== undefined ? updates.username : current.username)
+        .toString()
+        .trim()
+        .slice(0, 14) || 'Invitado'
+    };
+    try {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+    } catch {
+      /* ignore storage quota errors */
+    }
+    return next;
+  }
+
+  function getLocalScoresData() {
+    const emptyBest = { tictactoe: 0, simonsays: 0, memorama: 0, puzzle: 0, wordle: 0 };
+    const emptyHistory = { tictactoe: [], simonsays: [], memorama: [], puzzle: [], wordle: [] };
+    try {
+      const raw = localStorage.getItem(SCORES_KEY);
+      if (!raw) return { best: { ...emptyBest }, history: { ...emptyHistory } };
+      const parsed = JSON.parse(raw);
+      return {
+        best: { ...emptyBest, ...(parsed.best || {}) },
+        history: { ...emptyHistory, ...(parsed.history || {}) }
+      };
+    } catch {
+      return { best: { ...emptyBest }, history: { ...emptyHistory } };
+    }
+  }
+
+  async function recordScore(game, score, meta = {}) {
+    const cleanScore = Math.max(0, Math.round(Number(score) || 0));
+    const data = getLocalScoresData();
+    const prevBest = Number(data.best[game]) || 0;
+    const isNewRecord = cleanScore > 0 && cleanScore > prevBest;
+    const nextBest = Math.max(prevBest, cleanScore);
+
+    data.best[game] = nextBest;
+    const list = Array.isArray(data.history[game]) ? data.history[game] : [];
+    if (cleanScore > 0) {
+      list.unshift({
+        score: cleanScore,
+        mode: meta.mode || 'normal',
+        date: Date.now()
+      });
+      data.history[game] = list.slice(0, 10);
+    }
+
+    try {
+      localStorage.setItem(SCORES_KEY, JSON.stringify(data));
+    } catch {
+      /* ignore */
+    }
+
+    if (cleanScore > 0) {
+      const profile = getProfile();
+      try {
+        await fetch('/api/scores', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId: profile.userId,
+            username: profile.username,
+            avatar: profile.avatar,
+            color: profile.color,
+            game,
+            score: cleanScore
+          })
+        });
+      } catch {
+        /* fallback silencioso a localStorage */
+      }
+    }
+
+    return {
+      score: cleanScore,
+      previousBest: prevBest,
+      best: nextBest,
+      isNewRecord
+    };
+  }
+
+  async function fetchGlobalScores(game) {
+    try {
+      const url = game ? `/api/scores?game=${encodeURIComponent(game)}` : '/api/scores';
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const json = await res.json();
+      if (json && json.ok && json.scores) {
+        return { online: true, scores: json.scores };
+      }
+    } catch {
+      /* fallback silencioso */
+    }
+
+    // Fallback local si no hay KV o red
+    const profile = getProfile();
+    const local = getLocalScoresData();
+    const buildLocalEntry = (g) => {
+      const s = Number(local.best[g]) || 0;
+      return s > 0
+        ? [{
+            userId: profile.userId,
+            username: profile.username,
+            avatar: profile.avatar,
+            color: profile.color,
+            score: s
+          }]
+        : [];
+    };
+
+    if (game) {
+      return { online: false, scores: buildLocalEntry(game) };
+    }
+    const map = {};
+    Object.keys(GAMES).forEach((g) => {
+      map[g] = buildLocalEntry(g);
+    });
+    return { online: false, scores: map };
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function ensureModalRoot() {
+    let backdrop = document.getElementById('cj-shared-modal-backdrop');
+    if (backdrop) return backdrop;
+
+    backdrop = document.createElement('div');
+    backdrop.id = 'cj-shared-modal-backdrop';
+    backdrop.className = 'cj-modal-backdrop';
+    backdrop.hidden = true;
+    backdrop.innerHTML = `
+      <div class="cj-modal" role="dialog" aria-modal="true" aria-labelledby="cj-modal-title">
+        <div class="cj-modal-header">
+          <h2 class="cj-modal-title" id="cj-modal-title"></h2>
+          <button type="button" class="cj-modal-close" aria-label="Cerrar">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="cj-modal-body" id="cj-modal-body"></div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop && backdrop.dataset.lockClose !== 'true') {
+        closeSharedModal();
+      }
+    });
+    backdrop.querySelector('.cj-modal-close').addEventListener('click', () => {
+      if (backdrop.dataset.lockClose !== 'true') {
+        closeSharedModal();
+      }
+    });
+    return backdrop;
+  }
+
+  function closeSharedModal() {
+    const backdrop = document.getElementById('cj-shared-modal-backdrop');
+    if (backdrop) backdrop.hidden = true;
+  }
+
+  function openSharedModal({ titleHtml, bodyHtml, accentColor, lockClose = false }) {
+    const backdrop = ensureModalRoot();
+    const modal = backdrop.querySelector('.cj-modal');
+    const titleEl = backdrop.querySelector('#cj-modal-title');
+    const bodyEl = backdrop.querySelector('#cj-modal-body');
+    const closeBtn = backdrop.querySelector('.cj-modal-close');
+
+    backdrop.dataset.lockClose = lockClose ? 'true' : 'false';
+    closeBtn.style.display = lockClose ? 'none' : 'inline-flex';
+    modal.style.setProperty('--modal-accent', accentColor || '#5b21b6');
+    titleEl.innerHTML = titleHtml;
+    bodyEl.innerHTML = bodyHtml;
+    backdrop.hidden = false;
+
+    // Reinicia la animación bounce
+    modal.style.animation = 'none';
+    void modal.offsetWidth;
+    modal.style.animation = '';
+    return bodyEl;
+  }
+
+  function showEndModal({ game, outcome, title, subtitle, score, isNewRecord, onReplay, homeUrl = '../../index.html' }) {
+    const gameMeta = GAMES[game] || { name: 'Juego', color: '#5b21b6' };
+    const iconClass = outcome === 'win'
+      ? 'fa-trophy is-win'
+      : outcome === 'draw'
+        ? 'fa-handshake is-draw'
+        : 'fa-rotate-left is-lose';
+
+    const body = openSharedModal({
+      titleHtml: `<i class="fa-solid ${gameMeta.icon}"></i> ${escapeHtml(gameMeta.name)}`,
+      accentColor: gameMeta.color,
+      lockClose: true,
+      bodyHtml: `
+        <div class="cj-end-hero">
+          <div class="cj-end-icon ${iconClass}">
+            <i class="fa-solid ${iconClass.split(' ')[0]}"></i>
+          </div>
+          <h3 style="margin:0; font-family:var(--font-display); font-size:1.35rem; font-weight:900;">
+            ${escapeHtml(title)}
+          </h3>
+          <p class="cj-end-subtitle">${escapeHtml(subtitle || '')}</p>
+          <div class="cj-end-points">
+            <i class="fa-solid fa-star"></i> +${Number(score) || 0} pts
+          </div>
+          ${isNewRecord ? '<div><span class="cj-record-pill"><i class="fa-solid fa-crown"></i> ¡Nuevo récord personal!</span></div>' : ''}
+        </div>
+        <div class="cj-modal-actions">
+          <button type="button" class="cj-btn cj-btn--gold" id="cj-end-replay">
+            <i class="fa-solid fa-rotate-right"></i> Volver a jugar
+          </button>
+          <button type="button" class="cj-btn cj-btn--secondary" id="cj-end-home">
+            <i class="fa-solid fa-house"></i> Menú
+          </button>
+        </div>
+      `
+    });
+
+    body.querySelector('#cj-end-replay').addEventListener('click', () => {
+      closeSharedModal();
+      if (typeof onReplay === 'function') onReplay();
+    });
+    body.querySelector('#cj-end-home').addEventListener('click', () => {
+      navigateTo(homeUrl);
+    });
+  }
+
+  async function showScoreboardModal({ initialGame = 'tictactoe', initialTab = 'global' } = {}) {
+    let activeGame = GAMES[initialGame] ? initialGame : 'tictactoe';
+    let activeTab = initialTab === 'personal' ? 'personal' : 'global';
+
+    const renderBody = async (bodyEl) => {
+      const gameTabsHtml = Object.values(GAMES)
+        .map(
+          (g) => `
+          <button type="button" class="cj-tab ${g.id === activeGame ? 'is-active' : ''}" data-game="${g.id}">
+            ${escapeHtml(g.name)}
+          </button>`
+        )
+        .join('');
+
+      bodyEl.innerHTML = `
+        <div class="cj-tabs" id="cj-sb-games">${gameTabsHtml}</div>
+        <div class="cj-tabs" id="cj-sb-scope">
+          <button type="button" class="cj-tab ${activeTab === 'global' ? 'is-active' : ''}" data-scope="global">
+            <i class="fa-solid fa-globe"></i> Global
+          </button>
+          <button type="button" class="cj-tab ${activeTab === 'personal' ? 'is-active' : ''}" data-scope="personal">
+            <i class="fa-solid fa-user"></i> Personal
+          </button>
+        </div>
+        <div class="cj-score-list" id="cj-sb-list">
+          <div class="cj-empty"><i class="fa-solid fa-spinner fa-spin"></i> Cargando puntajes...</div>
+        </div>
+      `;
+
+      bodyEl.querySelectorAll('#cj-sb-games .cj-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeGame = btn.dataset.game;
+          renderBody(bodyEl);
+        });
+      });
+
+      bodyEl.querySelectorAll('#cj-sb-scope .cj-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.scope;
+          renderBody(bodyEl);
+        });
+      });
+
+      const listEl = bodyEl.querySelector('#cj-sb-list');
+      const profile = getProfile();
+
+      if (activeTab === 'personal') {
+        const local = getLocalScoresData();
+        const best = Number(local.best[activeGame]) || 0;
+        const history = local.history[activeGame] || [];
+        if (best === 0 && history.length === 0) {
+          listEl.innerHTML = `<div class="cj-empty">Aún no tienes puntajes en ${escapeHtml(GAMES[activeGame].name)}.</div>`;
+          return;
+        }
+        listEl.innerHTML = `
+          <div class="cj-score-row is-me">
+            <span class="cj-score-rank"><i class="fa-solid fa-crown"></i></span>
+            <span class="cj-avatar-badge" style="background:${escapeHtml(profile.color)}">
+              <i class="fa-solid ${escapeHtml(profile.avatar)}"></i>
+            </span>
+            <span class="cj-score-name">${escapeHtml(profile.username)} (Récord)</span>
+            <span class="cj-score-pts">${best} pts</span>
+          </div>
+          ${history
+            .map(
+              (item, idx) => `
+              <div class="cj-score-row">
+                <span class="cj-score-rank">#${idx + 1}</span>
+                <span class="cj-score-name">${escapeHtml(item.mode || 'normal')}</span>
+                <span class="cj-score-pts">${item.score} pts</span>
+              </div>`
+            )
+            .join('')}
+        `;
+      } else {
+        const { scores } = await fetchGlobalScores(activeGame);
+        if (!scores || scores.length === 0) {
+          listEl.innerHTML = `<div class="cj-empty">Todavía no hay puntajes registrados en ${escapeHtml(GAMES[activeGame].name)}.</div>`;
+          return;
+        }
+        listEl.innerHTML = scores
+          .map((row, idx) => {
+            const isMe = row.userId === profile.userId;
+            return `
+              <div class="cj-score-row ${isMe ? 'is-me' : ''}">
+                <span class="cj-score-rank">#${idx + 1}</span>
+                <span class="cj-avatar-badge" style="background:${escapeHtml(row.color || '#3b82f6')}">
+                  <i class="fa-solid ${escapeHtml(row.avatar || 'fa-gamepad')}"></i>
+                </span>
+                <span class="cj-score-name">${escapeHtml(row.username || 'Invitado')}</span>
+                <span class="cj-score-pts">${Number(row.score) || 0} pts</span>
+              </div>`;
+          })
+          .join('');
+      }
+    };
+
+    const bodyEl = openSharedModal({
+      titleHtml: '<i class="fa-solid fa-trophy"></i> Scoreboard',
+      accentColor: '#4c1d95',
+      bodyHtml: ''
+    });
+    renderBody(bodyEl);
+  }
+
+  function navigateTo(url) {
+    document.body.classList.add('is-leaving');
+    setTimeout(() => {
+      window.location.href = url;
+    }, 145);
+  }
+
+  function getQueryParam(name) {
+    return new URLSearchParams(window.location.search).get(name);
+  }
+
+  // Intercepta botones de regreso en pantallas de juego para transición suave
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('a.back').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        navigateTo(link.getAttribute('href'));
+      });
+    });
+  });
+
+  global.CajonShared = {
+    GAMES,
+    AVATAR_ICONS,
+    AVATAR_COLORS,
+    getProfile,
+    saveProfile,
+    getLocalScoresData,
+    recordScore,
+    fetchGlobalScores,
+    openSharedModal,
+    closeSharedModal,
+    showEndModal,
+    showScoreboardModal,
+    navigateTo,
+    getQueryParam,
+    escapeHtml
+  };
+})(window);

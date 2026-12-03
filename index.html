@@ -2,79 +2,391 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <link rel="icon" href="src/sackboy.png">
     <title>Cajón de juegos</title>
+    <link rel="stylesheet" href="src/iconos/css/all.min.css">
     <link rel="stylesheet" href="style.css">
-    <!-- Ícono principal para iOS (pantalla de inicio) -->
     <link rel="apple-touch-icon" sizes="180x180" href="src/apple-touch-icon.png">
-
-    <!-- Configuración para que abra como App Web sin barras de Safari -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Cajón de juegos">
-
-    <!-- Enlace al manifiesto web -->
     <link rel="manifest" href="/manifest.json">
 </head>
-<body>
-    <div class="cuerpo">
-        <!-- ///// titulo ///// -->
-        <header>
-            <h1 id="cajon-titulo">Cajón de juegos en HTML.</h1>
-            <p id="cajon-descripcion">Cinco juegos en HTML, desde nuestro servidor en Debian.</p>
-        </header>
+<body class="home-page">
+    <!-- Header superior fijo -->
+    <header class="home-topbar">
+        <button type="button" class="profile-pill" id="profileBtn" aria-label="Editar perfil">
+            <span class="cj-avatar-badge" id="homeAvatarBadge">
+                <i class="fa-solid fa-gamepad" id="homeAvatarIcon"></i>
+            </span>
+            <span class="profile-name" id="homeProfileName">Invitado</span>
+            <i class="fa-solid fa-pen profile-edit-icon" aria-hidden="true"></i>
+        </button>
 
-        <main>
-            <!-- ///// cartas ///// -->
+        <button type="button" class="trophy-btn" id="scoreboardBtn" aria-label="Scoreboard global">
+            <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+            <span class="trophy-label">Ranking</span>
+        </button>
+    </header>
+
+    <!-- Contenedor principal con scroll suave independiente -->
+    <main class="home-scroll">
+        <div class="cuerpo">
+            <section class="hero">
+                <h1 id="cajon-titulo">Cajón de juegos en HTML.</h1>
+                <p id="cajon-descripcion">Cinco juegos arcade en HTML, desde nuestro servidor en Debian.</p>
+            </section>
+
             <div class="cajon">
-
-                <!-- tic tac toe -->
-                <a class="carta carta--tictactoe" href="juegos/tictactoe/index.html">
-                    <span class="carta-icono" aria-hidden="true">
-                        <img src="src/iconos-web/hashtag-solid.png" alt="">
-                    </span>
-                    <h2 class="carta-titulo">Tic Tac Toe</h2>
-                    <p class="carta-descripcion">El clásico tres en raya de dos jugadores.</p>
+                <!-- Tic Tac Toe -->
+                <a class="carta carta--tictactoe" href="juegos/tictactoe/index.html" data-game="tictactoe">
+                    <div class="carta-head">
+                        <h2 class="carta-titulo">Tic Tac Toe</h2>
+                        <span class="carta-accent-bar" aria-hidden="true"></span>
+                    </div>
+                    <div class="carta-art" aria-hidden="true">
+                        <svg viewBox="0 0 100 84" class="cartoon-svg">
+                            <rect x="14" y="6" width="72" height="72" rx="14" fill="#eff6ff" stroke="#1e3a8a" stroke-width="4"/>
+                            <line x1="38" y1="14" x2="38" y2="70" stroke="#93c5fd" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="62" y1="14" x2="62" y2="70" stroke="#93c5fd" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="22" y1="30" x2="78" y2="30" stroke="#93c5fd" stroke-width="4" stroke-linecap="round"/>
+                            <line x1="22" y1="54" x2="78" y2="54" stroke="#93c5fd" stroke-width="4" stroke-linecap="round"/>
+                            <path d="M23 15 L33 25 M33 15 L23 25" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"/>
+                            <circle cx="50" cy="42" r="6" fill="none" stroke="#ef4444" stroke-width="4.5"/>
+                            <path d="M67 59 L77 69 M77 59 L67 69" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
                 </a>
 
-                <!-- simon dice -->
-                <a class="carta carta--simon" href="juegos/simonsays/index.html">
-                    <span class="carta-icono" aria-hidden="true">
-                        <img src="src/iconos-web/ring-solid.png" alt="">
-                    </span>
-                    <h2 class="carta-titulo">Simón dice</h2>
-                    <p class="carta-descripcion">Repite la secuencia de colores antes de que se te olvide.</p>
+                <!-- Simón dice -->
+                <a class="carta carta--simon" href="juegos/simonsays/index.html" data-game="simonsays">
+                    <div class="carta-head">
+                        <h2 class="carta-titulo">Simón dice</h2>
+                        <span class="carta-accent-bar" aria-hidden="true"></span>
+                    </div>
+                    <div class="carta-art" aria-hidden="true">
+                        <svg viewBox="0 0 100 84" class="cartoon-svg">
+                            <circle cx="50" cy="42" r="35" fill="#1e1b4b" stroke="#1e1b4b" stroke-width="4"/>
+                            <path d="M48 40 L48 11 A29 29 0 0 0 19 40 Z" fill="#ef4444"/>
+                            <path d="M52 40 L81 40 A29 29 0 0 0 52 11 Z" fill="#3b82f6"/>
+                            <path d="M48 44 L19 44 A29 29 0 0 0 48 73 Z" fill="#facc15"/>
+                            <path d="M52 44 L52 73 A29 29 0 0 0 81 44 Z" fill="#22c55e"/>
+                            <circle cx="50" cy="42" r="10" fill="#ffffff" stroke="#1e1b4b" stroke-width="3.5"/>
+                        </svg>
+                    </div>
                 </a>
 
-                <!-- memorama -->
-                <a class="carta carta--memorama" href="juegos/memorama/index.html">
-                    <span class="carta-icono" aria-hidden="true">
-                        <img src="src/iconos-web/shapes-solid.png" alt="">
-                    </span>
-                    <h2 class="carta-titulo">Memorama</h2>
-                    <p class="carta-descripcion">Encuentra las parejas volteando cartas de dos en dos.</p>
+                <!-- Memorama -->
+                <a class="carta carta--memorama" href="juegos/memorama/index.html" data-game="memorama">
+                    <div class="carta-head">
+                        <h2 class="carta-titulo">Memorama</h2>
+                        <span class="carta-accent-bar" aria-hidden="true"></span>
+                    </div>
+                    <div class="carta-art" aria-hidden="true">
+                        <svg viewBox="0 0 100 84" class="cartoon-svg">
+                            <g transform="rotate(-9 34 44)">
+                                <rect x="16" y="16" width="36" height="50" rx="8" fill="#6d28d9" stroke="#1e1b4b" stroke-width="3.5"/>
+                                <circle cx="34" cy="41" r="7" fill="#fde047"/>
+                            </g>
+                            <g transform="rotate(8 64 42)">
+                                <rect x="46" y="14" width="38" height="52" rx="8" fill="#dcfce7" stroke="#166534" stroke-width="3.5"/>
+                                <path d="M65 29 L69 37 L78 38 L71 44 L73 53 L65 49 L57 53 L59 44 L52 38 L61 37 Z" fill="#22c55e" stroke="#166534" stroke-width="2"/>
+                            </g>
+                        </svg>
+                    </div>
                 </a>
 
-                <!-- puzzle -->
-                <a class="carta carta--puzzle" href="juegos/puzzle/index.html">
-                    <span class="carta-icono" aria-hidden="true">
-                        <img src="src/iconos-web/puzzle-piece-solid.png" alt="">
-                    </span>
-                    <h2 class="carta-titulo">Puzzle deslizante</h2>
-                    <p class="carta-descripcion">Ordena las piezas moviéndolas hacia el espacio vacío.</p>
+                <!-- Puzzle deslizante -->
+                <a class="carta carta--puzzle" href="juegos/puzzle/index.html" data-game="puzzle">
+                    <div class="carta-head">
+                        <h2 class="carta-titulo">Puzzle</h2>
+                        <span class="carta-accent-bar" aria-hidden="true"></span>
+                    </div>
+                    <div class="carta-art" aria-hidden="true">
+                        <svg viewBox="0 0 100 84" class="cartoon-svg">
+                            <rect x="16" y="8" width="68" height="68" rx="12" fill="#fef3c7" stroke="#92400e" stroke-width="4"/>
+                            <rect x="23" y="15" width="24" height="24" rx="6" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/>
+                            <text x="35" y="32" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="14" fill="#451a03">1</text>
+                            <rect x="53" y="15" width="24" height="24" rx="6" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/>
+                            <text x="65" y="32" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="14" fill="#451a03">2</text>
+                            <rect x="23" y="45" width="24" height="24" rx="6" fill="#fbbf24" stroke="#92400e" stroke-width="2.5"/>
+                            <text x="35" y="62" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="14" fill="#451a03">3</text>
+                            <rect x="53" y="45" width="24" height="24" rx="6" fill="#fde68a" stroke="#b45309" stroke-width="2.5" stroke-dasharray="4 3"/>
+                        </svg>
+                    </div>
                 </a>
 
-                <!-- wordle -->
-                <a class="carta carta--wordle" href="juegos/wordle/index.html">
-                    <span class="carta-icono" aria-hidden="true">
-                        <img src="src/iconos-web/w-solid.png" alt="">
-                    </span>
-                    <h2 class="carta-titulo">Wordle</h2>
-                    <p class="carta-descripcion">Adivina la palabra de cinco letras en seis intentos.</p>
+                <!-- Wordle -->
+                <a class="carta carta--wordle" href="juegos/wordle/index.html" data-game="wordle">
+                    <div class="carta-head">
+                        <h2 class="carta-titulo">Wordle</h2>
+                        <span class="carta-accent-bar" aria-hidden="true"></span>
+                    </div>
+                    <div class="carta-art" aria-hidden="true">
+                        <svg viewBox="0 0 120 84" class="cartoon-svg">
+                            <rect x="10" y="12" width="28" height="28" rx="6" fill="#22c55e" stroke="#14532d" stroke-width="3"/>
+                            <text x="24" y="32" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="16" fill="#ffffff">J</text>
+                            <rect x="46" y="12" width="28" height="28" rx="6" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+                            <text x="60" y="32" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="16" fill="#422006">U</text>
+                            <rect x="82" y="12" width="28" height="28" rx="6" fill="#64748b" stroke="#334155" stroke-width="3"/>
+                            <text x="96" y="32" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="16" fill="#ffffff">G</text>
+                            <rect x="10" y="46" width="28" height="28" rx="6" fill="#22c55e" stroke="#14532d" stroke-width="3"/>
+                            <text x="24" y="66" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="16" fill="#ffffff">A</text>
+                            <rect x="46" y="46" width="28" height="28" rx="6" fill="#22c55e" stroke="#14532d" stroke-width="3"/>
+                            <text x="60" y="66" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="16" fill="#ffffff">R</text>
+                            <rect x="82" y="46" width="28" height="28" rx="6" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+                            <text x="96" y="66" text-anchor="middle" font-family="Trebuchet MS, sans-serif" font-weight="900" font-size="16" fill="#422006">!</text>
+                        </svg>
+                    </div>
                 </a>
             </div>
-        </main>
-    </div>
+        </div>
+    </main>
+
+    <script src="shared.js"></script>
+    <script>
+      (function () {
+        const S = window.CajonShared;
+
+        const GAME_CONFIG = {
+          tictactoe: {
+            id: 'tictactoe',
+            name: 'Tic Tac Toe',
+            color: '#2563eb',
+            href: 'juegos/tictactoe/index.html',
+            desc: 'El clásico tres en raya. Juega contra la IA o reta a un amigo en el mismo dispositivo.',
+            rules: 'Coloca 3 marcas en línea (horizontal, vertical o diagonal). Victoria vs Bot: +150 pts. Victoria vs Amigo: +50 pts.',
+            modes: [
+              { id: 'bot', label: 'vs Bot (IA)' },
+              { id: 'friend', label: 'vs Amigo' }
+            ]
+          },
+          simonsays: {
+            id: 'simonsays',
+            name: 'Simón dice',
+            color: '#ef4444',
+            href: 'juegos/simonsays/index.html',
+            desc: 'Memoriza y repite la secuencia luminosa de colores sin equivocarte.',
+            rules: 'Cada ronda suma un paso más. Obtienes 100 pts por ronda superada (x1.5 en modo Rápido).',
+            modes: [
+              { id: 'normal', label: 'Normal' },
+              { id: 'fast', label: 'Rápido (x1.5)' }
+            ]
+          },
+          memorama: {
+            id: 'memorama',
+            name: 'Memorama',
+            color: '#16a34a',
+            href: 'juegos/memorama/index.html',
+            desc: 'Encuentra todas las parejas volteando cartas de dos en dos.',
+            rules: 'Base de 1000 pts (1500 en 4x5) menos penalización por tiempo y movimientos extra.',
+            modes: [
+              { id: 'normal', label: 'Normal (4x4)' },
+              { id: 'hard', label: 'Difícil (4x5)' }
+            ]
+          },
+          puzzle: {
+            id: 'puzzle',
+            name: 'Puzzle deslizante',
+            color: '#d97706',
+            href: 'juegos/puzzle/index.html',
+            desc: 'Desliza las fichas numéricas hasta ordenarlas del menor al mayor.',
+            rules: 'Base de 1000 pts en 3x3 (2000 en 4x4) menos penalización por tiempo y movimientos.',
+            modes: [
+              { id: '3x3', label: 'Fácil (3x3)' },
+              { id: '4x4', label: 'Difícil (4x4)' }
+            ]
+          },
+          wordle: {
+            id: 'wordle',
+            name: 'Wordle',
+            color: '#0891b2',
+            href: 'juegos/wordle/index.html',
+            desc: 'Adivina la palabra secreta de 5 letras en máximo seis intentos.',
+            rules: '600 pts en el 1er intento hasta 100 pts en el 6to intento, más bono por racha de victorias.',
+            modes: [
+              { id: 'classic', label: 'Clásico (5 letras)' }
+            ]
+          }
+        };
+
+        function syncProfileUI() {
+          const p = S.getProfile();
+          document.getElementById('homeProfileName').textContent = p.username;
+          const badge = document.getElementById('homeAvatarBadge');
+          const icon = document.getElementById('homeAvatarIcon');
+          badge.style.background = p.color;
+          icon.className = 'fa-solid ' + p.avatar;
+        }
+
+        function openProfileModal(isWelcome = false) {
+          const profile = S.getProfile();
+          let selectedIcon = profile.avatar;
+          let selectedColor = profile.color;
+
+          const iconsHtml = S.AVATAR_ICONS.map(
+            (ic) => `
+              <button type="button" class="prof-icon-opt ${ic === selectedIcon ? 'is-selected' : ''}" data-icon="${ic}" aria-label="${ic}">
+                <i class="fa-solid ${ic}"></i>
+              </button>`
+          ).join('');
+
+          const colorsHtml = S.AVATAR_COLORS.map(
+            (col) => `
+              <button type="button" class="prof-color-opt ${col === selectedColor ? 'is-selected' : ''}" data-color="${col}" style="background:${col}" aria-label="${col}"></button>`
+          ).join('');
+
+          const body = S.openSharedModal({
+            titleHtml: isWelcome
+              ? '<i class="fa-solid fa-sparkles"></i> ¡Bienvenido al Cajón!'
+              : '<i class="fa-solid fa-user-pen"></i> Tu Perfil',
+            accentColor: '#5b21b6',
+            lockClose: false,
+            bodyHtml: `
+              <div class="prof-preview-row">
+                <span class="cj-avatar-badge prof-preview-badge" id="profPreviewBadge" style="background:${S.escapeHtml(selectedColor)}">
+                  <i class="fa-solid ${S.escapeHtml(selectedIcon)}" id="profPreviewIcon"></i>
+                </span>
+                <div class="prof-input-wrap">
+                  <label for="profNameInput" class="prof-label">Nombre (máx. 14)</label>
+                  <input id="profNameInput" class="prof-input" type="text" maxlength="14" value="${S.escapeHtml(profile.username)}" placeholder="Tu apodo">
+                </div>
+              </div>
+
+              <p class="prof-label">Elige tu avatar</p>
+              <div class="prof-icons-grid">${iconsHtml}</div>
+
+              <p class="prof-label">Color de fondo</p>
+              <div class="prof-colors-row">${colorsHtml}</div>
+
+              <button type="button" class="cj-btn cj-btn--gold prof-save-btn" id="profSaveBtn">
+                <i class="fa-solid fa-check"></i> Guardar perfil
+              </button>
+            `
+          });
+
+          const previewBadge = body.querySelector('#profPreviewBadge');
+          const previewIcon = body.querySelector('#profPreviewIcon');
+          const nameInput = body.querySelector('#profNameInput');
+
+          body.querySelectorAll('.prof-icon-opt').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              selectedIcon = btn.dataset.icon;
+              previewIcon.className = 'fa-solid ' + selectedIcon;
+              body.querySelectorAll('.prof-icon-opt').forEach((b) => b.classList.remove('is-selected'));
+              btn.classList.add('is-selected');
+            });
+          });
+
+          body.querySelectorAll('.prof-color-opt').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              selectedColor = btn.dataset.color;
+              previewBadge.style.background = selectedColor;
+              body.querySelectorAll('.prof-color-opt').forEach((b) => b.classList.remove('is-selected'));
+              btn.classList.add('is-selected');
+            });
+          });
+
+          body.querySelector('#profSaveBtn').addEventListener('click', () => {
+            S.saveProfile({
+              username: nameInput.value,
+              avatar: selectedIcon,
+              color: selectedColor,
+              firstVisitDone: true
+            });
+            syncProfileUI();
+            S.closeSharedModal();
+          });
+        }
+
+        function openGameModal(gameId) {
+          const cfg = GAME_CONFIG[gameId];
+          if (!cfg) return;
+          let selectedMode = cfg.modes[0].id;
+
+          const modesHtml = cfg.modes
+            .map(
+              (m, i) => `
+              <button type="button" class="gm-mode-btn ${i === 0 ? 'is-selected' : ''}" data-mode="${m.id}">
+                ${S.escapeHtml(m.label)}
+              </button>`
+            )
+            .join('');
+
+          const gameIcon = S.GAMES[gameId] ? S.GAMES[gameId].icon : 'fa-gamepad';
+
+          const body = S.openSharedModal({
+            titleHtml: `<i class="fa-solid ${gameIcon}"></i> ${S.escapeHtml(cfg.name)}`,
+            accentColor: cfg.color,
+            bodyHtml: `
+              <p class="gm-desc">${S.escapeHtml(cfg.desc)}</p>
+
+              <div class="gm-side-actions">
+                <button type="button" class="gm-square-btn" id="gmScoreBtn">
+                  <i class="fa-solid fa-chart-simple"></i>
+                  <span>Scoreboard</span>
+                </button>
+                <button type="button" class="gm-square-btn" id="gmRulesBtn">
+                  <i class="fa-solid fa-question"></i>
+                  <span>Reglas</span>
+                </button>
+              </div>
+
+              <div class="gm-rules-box" id="gmRulesBox" hidden>
+                <strong><i class="fa-solid fa-circle-info"></i> Cómo jugar y puntuar:</strong>
+                <p>${S.escapeHtml(cfg.rules)}</p>
+              </div>
+
+              <p class="prof-label">Modo de juego</p>
+              <div class="gm-modes">${modesHtml}</div>
+
+              <button type="button" class="cj-btn cj-btn--gold gm-play-btn" id="gmPlayBtn">
+                <i class="fa-solid fa-play"></i> JUGAR
+              </button>
+            `
+          });
+
+          body.querySelectorAll('.gm-mode-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              selectedMode = btn.dataset.mode;
+              body.querySelectorAll('.gm-mode-btn').forEach((b) => b.classList.remove('is-selected'));
+              btn.classList.add('is-selected');
+            });
+          });
+
+          body.querySelector('#gmScoreBtn').addEventListener('click', () => {
+            S.showScoreboardModal({ initialGame: cfg.id, initialTab: 'personal' });
+          });
+
+          const rulesBox = body.querySelector('#gmRulesBox');
+          body.querySelector('#gmRulesBtn').addEventListener('click', () => {
+            rulesBox.hidden = !rulesBox.hidden;
+          });
+
+          body.querySelector('#gmPlayBtn').addEventListener('click', () => {
+            S.navigateTo(`${cfg.href}?mode=${encodeURIComponent(selectedMode)}`);
+          });
+        }
+
+        document.getElementById('profileBtn').addEventListener('click', () => openProfileModal(false));
+        document.getElementById('scoreboardBtn').addEventListener('click', () => {
+          S.showScoreboardModal({ initialGame: 'tictactoe', initialTab: 'global' });
+        });
+
+        document.querySelectorAll('.carta[data-game]').forEach((card) => {
+          card.addEventListener('click', (e) => {
+            e.preventDefault();
+            openGameModal(card.dataset.game);
+          });
+        });
+
+        syncProfileUI();
+        if (!S.getProfile().firstVisitDone) {
+          S.saveProfile({ firstVisitDone: true });
+          openProfileModal(true);
+        }
+      })();
+    </script>
 </body>
 </html>

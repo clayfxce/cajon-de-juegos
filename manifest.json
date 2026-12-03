@@ -1,0 +1,25 @@
+{
+  "name": "Cajón de juegos",
+  "short_name": "Cajón",
+  "description": "Cinco juegos arcade en HTML: Tic Tac Toe, Simón dice, Memorama, Puzzle y Wordle.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#3b0a6e",
+  "theme_color": "#3b0a6e",
+  "icons": [
+    {
+      "src": "src/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "src/sackboy.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

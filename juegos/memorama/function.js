@@ -1,11 +1,23 @@
-const ICONS = ['🌲','🍄','🐌','🦋','🍂','🌾','🪶','🐞'];
+const S = window.CajonShared;
+const ALL_ICONS = ['🌲', '🍄', '🐌', '🦋', '🍂', '🌾', '🪶', '🐞', '🐸', '🦊'];
 const gridEl = document.getElementById('grid');
 const statusEl = document.getElementById('status');
 const resetBtn = document.getElementById('reset');
+const modeBadge = document.getElementById('modeBadge');
+const gameScoreBtn = document.getElementById('gameScoreBtn');
+
+const mode = S.getQueryParam('mode') === 'hard' ? 'hard' : 'normal';
+const PAIRS_COUNT = mode === 'hard' ? 10 : 8;
+const ICONS = ALL_ICONS.slice(0, PAIRS_COUNT);
+
+modeBadge.textContent = mode === 'hard' ? 'Difícil 4x5' : 'Normal 4x4';
+if (mode === 'hard') gridEl.classList.add('grid--hard');
 
 let flipped = [];
 let matchedCount = 0;
+let moves = 0;
 let lock = false;
+let startTime = 0;
 
 function shuffled() {
   const deck = [...ICONS, ...ICONS];
@@ -20,9 +32,12 @@ function init() {
   gridEl.innerHTML = '';
   flipped = [];
   matchedCount = 0;
+  moves = 0;
   lock = false;
-  statusEl.textContent = 'Encuentra las 8 parejas';
-  shuffled().forEach(icon => {
+  startTime = 0;
+  statusEl.textContent = `Encuentra las ${PAIRS_COUNT} parejas`;
+
+  shuffled().forEach((icon) => {
     const card = document.createElement('div');
     card.className = 'card';
     card.dataset.icon = icon;
@@ -36,12 +51,38 @@ function init() {
   });
 }
 
+async function finishGame() {
+  const elapsedSec = startTime ? Math.round((Date.now() - startTime) / 1000) : 0;
+  const base = mode === 'hard' ? 1500 : 1000;
+  const extraMoves = Math.max(0, moves - PAIRS_COUNT);
+  const points = Math.max(100, base - elapsedSec * 5 - extraMoves * 20);
+
+  statusEl.textContent = `¡Lo lograste en ${moves} movimientos!`;
+  const saved = await S.recordScore('memorama', points, { mode });
+
+  setTimeout(() => {
+    S.showEndModal({
+      game: 'memorama',
+      outcome: 'win',
+      title: '¡Todas las parejas!',
+      subtitle: `${moves} movimientos · ${elapsedSec}s`,
+      score: points,
+      isNewRecord: saved.isNewRecord,
+      onReplay: init
+    });
+  }, 420);
+}
+
 function flip(card) {
   if (lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  if (!startTime) startTime = Date.now();
+
   card.classList.add('flipped');
   flipped.push(card);
+
   if (flipped.length === 2) {
     lock = true;
+    moves++;
     const [a, b] = flipped;
     if (a.dataset.icon === b.dataset.icon) {
       a.classList.add('matched');
@@ -49,8 +90,10 @@ function flip(card) {
       flipped = [];
       lock = false;
       matchedCount++;
-      if (matchedCount === ICONS.length) {
-        statusEl.textContent = 'Lo lograste!';
+      if (matchedCount === PAIRS_COUNT) {
+        finishGame();
+      } else {
+        statusEl.textContent = `Parejas: ${matchedCount}/${PAIRS_COUNT} · Movimientos: ${moves}`;
       }
     } else {
       setTimeout(() => {
@@ -58,10 +101,14 @@ function flip(card) {
         b.classList.remove('flipped');
         flipped = [];
         lock = false;
-      }, 700);
+      }, 650);
     }
   }
 }
 
 resetBtn.addEventListener('click', init);
+gameScoreBtn.addEventListener('click', () => {
+  S.showScoreboardModal({ initialGame: 'memorama', initialTab: 'global' });
+});
+
 init();

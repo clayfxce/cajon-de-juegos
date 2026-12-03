@@ -2,14 +2,23 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <link rel="icon" href="../../src/iconos-web/hashtag-solid.png">
   <title>Tic Tac Toe</title>
+  <link rel="stylesheet" href="../../src/iconos/css/all.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="game-page">
   <div class="game-topbar">
-    <a class="back" href="../../index.html" aria-label="Volver al cajón de juegos">&lt;</a>
+    <a class="back" href="../../index.html" aria-label="Volver al menú">
+      <i class="fa-solid fa-chevron-left"></i>
+    </a>
+    <div class="game-topbar-right">
+      <span class="mode-pill" id="modeBadge">vs Bot</span>
+      <button type="button" class="btn-icon" id="gameScoreBtn" aria-label="Scoreboard">
+        <i class="fa-solid fa-trophy"></i>
+      </button>
+    </div>
   </div>
 
   <h1>Tic Tac Toe</h1>
@@ -31,6 +40,7 @@
 
   <button class="btn-reset" id="resetBtn">Reiniciar</button>
 
+  <script src="../../shared.js"></script>
   <script src="function.js"></script>
 </body>
 </html>

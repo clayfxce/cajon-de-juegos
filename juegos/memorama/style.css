@@ -12,14 +12,20 @@
 }
 
 .grid {
+  --card-size: clamp(54px, min(18vw, 11dvh), 80px);
   display: grid;
-  grid-template-columns: repeat(4, clamp(54px, min(18vw, 11.2dvh), 80px));
-  gap: clamp(6px, 1.2dvh, 10px);
+  grid-template-columns: repeat(4, var(--card-size));
+  gap: clamp(6px, 1.15dvh, 10px);
+}
+
+.grid.grid--hard {
+  --card-size: clamp(48px, min(17vw, 9dvh), 70px);
+  gap: clamp(5px, 0.95dvh, 8px);
 }
 
 .card {
-  width: clamp(54px, min(18vw, 11.2dvh), 80px);
-  height: clamp(54px, min(18vw, 11.2dvh), 80px);
+  width: var(--card-size);
+  height: var(--card-size);
   cursor: pointer;
   perspective: 720px;
 }
@@ -29,7 +35,7 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.36s var(--ease-bounce);
 }
 
 .card.flipped .inner,
@@ -42,11 +48,12 @@
   width: 100%;
   height: 100%;
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: clamp(1.3rem, min(4.5vw, 3.6dvh), 1.9rem);
+  font-size: clamp(1.25rem, min(4.2vw, 3.4dvh), 1.85rem);
   user-select: none;
 }
 

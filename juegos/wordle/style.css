@@ -1,6 +1,6 @@
 @import url("../../theme.css");
 
-/* Fondo turquesa-teal acorde al nuevo icono de Wordle */
+/* Fondo turquesa-teal acorde al icono de Wordle */
 :root {
   --bg-canvas: oklch(38% 0.14 202);
   --bg-canvas-light: oklch(48% 0.15 202);
@@ -12,24 +12,24 @@
 }
 
 .game-stage {
-  margin-bottom: clamp(0.5rem, 1.4dvh, 1rem);
+  margin-bottom: clamp(0.75rem, 2.2dvh, 1.3rem);
 }
 
 .grid {
   display: grid;
   grid-template-rows: repeat(6, 1fr);
-  gap: clamp(4px, 0.8dvh, 7px);
+  gap: clamp(4px, 0.75dvh, 6px);
 }
 
 .row {
   display: grid;
-  grid-template-columns: repeat(5, clamp(34px, min(12vw, 6.1dvh), 50px));
-  gap: clamp(4px, 0.8dvh, 7px);
+  grid-template-columns: repeat(5, clamp(34px, min(12vw, 5.8dvh), 48px));
+  gap: clamp(4px, 0.75dvh, 6px);
 }
 
 .tile {
-  width: clamp(34px, min(12vw, 6.1dvh), 50px);
-  height: clamp(34px, min(12vw, 6.1dvh), 50px);
+  width: clamp(34px, min(12vw, 5.8dvh), 48px);
+  height: clamp(34px, min(12vw, 5.8dvh), 48px);
   background: linear-gradient(180deg, oklch(100% 0 0) 0%, oklch(96% 0.01 300) 100%);
   color: var(--ink-primary);
   border: 2px solid var(--frame-white);
@@ -39,11 +39,14 @@
   justify-content: center;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(1.05rem, min(3.5vw, 2.8dvh), 1.45rem);
+  font-size: clamp(1rem, min(3.4vw, 2.6dvh), 1.4rem);
   text-transform: uppercase;
   user-select: none;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast),
-    transform var(--transition-fast);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.tile.pop {
+  animation: cjPop 200ms var(--ease-bounce) both;
 }
 
 .tile.filled {
@@ -67,7 +70,7 @@
 
 .tile.absent {
   background: var(--state-absent);
-  border-color: oklch(54% 0.08 300);
+  border-color: oklch(54% 0.08 215);
   color: var(--state-absent-ink);
   box-shadow: none;
 }
@@ -80,11 +83,12 @@
   width: 100%;
   max-width: 520px;
   margin-bottom: auto;
+  padding-bottom: 0.25rem;
 }
 
 .krow {
   display: flex;
-  gap: clamp(4px, 0.9vw, 5px);
+  gap: clamp(3px, 0.8vw, 5px);
   justify-content: center;
   width: 100%;
 }
@@ -95,20 +99,18 @@
   border: 2px solid var(--frame-white);
   border-radius: var(--radius-sm);
   box-shadow: 0 3px 0 var(--shadow-purple);
-  padding: clamp(0.38rem, 1.05dvh, 0.62rem) 0.42rem;
+  padding: clamp(0.38rem, 1dvh, 0.58rem) 0.35rem;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: clamp(0.72rem, min(2.2vw, 1.6dvh), 0.88rem);
+  font-size: clamp(0.7rem, min(2.2vw, 1.55dvh), 0.86rem);
   cursor: pointer;
-  min-width: clamp(25px, 7.2vw, 36px);
+  min-width: clamp(24px, 7vw, 35px);
   text-transform: uppercase;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast),
-    transform var(--transition-fast);
+  transition: border-color var(--transition-fast);
 }
 
 .key:hover {
   border-color: var(--friv-gold);
-  transform: translateY(-1px);
 }
 
 .key:active {
@@ -117,8 +119,8 @@
 }
 
 .key.wide {
-  min-width: clamp(46px, 12vw, 64px);
-  padding-inline: 0.6rem;
+  min-width: clamp(44px, 11.5vw, 62px);
+  padding-inline: 0.5rem;
   background: linear-gradient(180deg, var(--friv-gold-hover) 0%, var(--friv-gold) 100%);
   color: var(--friv-gold-ink);
 }
@@ -139,7 +141,7 @@
 
 .key.absent {
   background: var(--state-absent);
-  border-color: oklch(54% 0.08 300);
+  border-color: oklch(54% 0.08 215);
   color: var(--state-absent-ink);
   box-shadow: none;
 }
