@@ -252,7 +252,7 @@ body.home-page {
 @media (max-width: 780px) {
   .home-topbar {
     padding:
-      calc(16px + env(safe-area-inset-top))
+      calc(24px + env(safe-area-inset-top))
       16px
       6px;
   }
@@ -301,6 +301,12 @@ body.home-page {
     height: 48px;
     max-width: 48px;
     max-height: 48px;
+  }
+}
+
+@media all and (display-mode: standalone) {
+  .home-topbar {
+    padding-top: max(68px, calc(26px + env(safe-area-inset-top)));
   }
 }
 

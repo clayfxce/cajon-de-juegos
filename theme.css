@@ -173,9 +173,15 @@ body.game-page {
   height: 100dvh;
   overflow: hidden;
   padding:
-    calc(16px + env(safe-area-inset-top))
+    calc(24px + env(safe-area-inset-top))
     clamp(0.85rem, 3.5vw, 2.25rem)
     calc(clamp(0.75rem, 2.2dvh, 1.5rem) + env(safe-area-inset-bottom));
+}
+
+@media all and (display-mode: standalone) {
+  body.game-page {
+    padding-top: max(68px, calc(26px + env(safe-area-inset-top)));
+  }
 }
 
 .game-topbar {
