@@ -101,7 +101,7 @@ body.home-page {
   -webkit-overflow-scrolling: touch;
   padding:
     8px
-    clamp(1rem, 4vw, 2rem)
+    0
     calc(20px + env(safe-area-inset-bottom));
 }
 
@@ -109,6 +109,7 @@ body.home-page {
   width: 100%;
   max-width: 920px;
   margin: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
 }
 
 .hero {
@@ -306,8 +307,12 @@ body.home-page {
     touch-action: none;
     padding:
       2px
-      16px
+      0
       calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .cuerpo {
+    padding-inline: 16px;
   }
 
   .hero {
