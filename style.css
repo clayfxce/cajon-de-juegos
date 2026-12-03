@@ -11,6 +11,33 @@ body.home-page {
   background: transparent;
 }
 
+/* Movimiento suave y continuo del patrón de puntos en el inicio */
+body.home-page::before {
+  content: "";
+  position: fixed;
+  inset: -64px;
+  width: auto;
+  height: auto;
+  min-height: calc(100% + 128px + env(safe-area-inset-top) + env(safe-area-inset-bottom));
+  z-index: -1;
+  pointer-events: none;
+  background: transparent;
+  background-image: radial-gradient(oklch(100% 0 0 / 0.14) 2px, transparent 2px);
+  background-size: 26px 26px;
+  background-repeat: repeat;
+  animation: friv-bg-drift 4.5s linear infinite;
+  will-change: transform;
+}
+
+@keyframes friv-bg-drift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(52px, 52px, 0);
+  }
+}
+
 /* //////////////////////////// */
 /* //// HEADER SUPERIOR FIJO /// */
 .home-topbar {
