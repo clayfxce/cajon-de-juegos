@@ -116,7 +116,10 @@ body.is-leaving {
 }
 
 /* --- Foco visible solo con teclado (sin anillos pegados en táctil) --- */
-:focus {
+:focus,
+.carta:focus,
+button:focus,
+a:focus {
   outline: none;
 }
 
@@ -357,7 +360,9 @@ button.start:active {
   position: fixed;
   inset: 0;
   z-index: 900;
-  display: flex;
+  display: none;
+  pointer-events: none;
+  visibility: hidden;
   align-items: center;
   justify-content: center;
   padding:
@@ -367,8 +372,16 @@ button.start:active {
   background-color: oklch(14% 0.11 302 / 0.78);
 }
 
+.cj-modal-backdrop.is-open {
+  display: flex;
+  pointer-events: auto;
+  visibility: visible;
+}
+
 .cj-modal-backdrop[hidden] {
   display: none;
+  pointer-events: none;
+  visibility: hidden;
 }
 
 .cj-modal {

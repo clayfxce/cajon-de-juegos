@@ -226,7 +226,10 @@
 
   function closeSharedModal() {
     const backdrop = document.getElementById('cj-shared-modal-backdrop');
-    if (backdrop) backdrop.hidden = true;
+    if (backdrop) {
+      backdrop.classList.remove('is-open');
+      backdrop.hidden = true;
+    }
   }
 
   function openSharedModal({ titleHtml, bodyHtml, accentColor, lockClose = false }) {
@@ -242,6 +245,7 @@
     titleEl.innerHTML = titleHtml;
     bodyEl.innerHTML = bodyHtml;
     backdrop.hidden = false;
+    backdrop.classList.add('is-open');
 
     // Reinicia la animación bounce
     modal.style.animation = 'none';
