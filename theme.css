@@ -214,9 +214,10 @@ body.game-page {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.35rem 0.75rem;
+  height: 42px;
+  padding: 0 0.85rem;
   border-radius: var(--radius-pill);
-  border: 2.5px solid var(--frame-white);
+  border: 3px solid var(--frame-white);
   background-color: var(--bg-stage);
   color: var(--ink-on-purple);
   font-family: var(--font-display);
@@ -229,8 +230,8 @@ body.game-page {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 42px;
+  height: 42px;
   border-radius: var(--radius-md);
   border: 3px solid var(--frame-white);
   background: var(--bg-surface);

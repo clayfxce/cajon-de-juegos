@@ -62,7 +62,8 @@ body.home-page::before {
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.35rem 0.85rem 0.35rem 0.4rem;
+  height: 46px;
+  padding: 0 0.9rem 0 0.35rem;
   border-radius: var(--radius-pill);
   border: 3px solid var(--frame-white);
   background: var(--bg-surface);
@@ -103,7 +104,8 @@ body.home-page::before {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.52rem 0.95rem;
+  height: 46px;
+  padding: 0 1rem;
   border-radius: var(--radius-pill);
   border: 3px solid var(--frame-white);
   background: linear-gradient(180deg, var(--friv-gold-hover) 0%, var(--friv-gold) 100%);
@@ -122,23 +124,24 @@ body.home-page::before {
   box-shadow: 0 1px 0 var(--shadow-purple);
 }
 
-.share-btn {
+.more-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 46px;
+  height: 46px;
   border-radius: var(--radius-pill);
   border: 3px solid var(--frame-white);
   background: var(--bg-surface);
   color: var(--ink-primary);
+  font-size: 1.05rem;
   cursor: pointer;
   touch-action: manipulation;
   box-shadow: 0 4px 0 var(--shadow-purple);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.share-btn:active {
+.more-btn:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--shadow-purple);
 }
@@ -255,7 +258,7 @@ body.home-page::before {
 @media (hover: hover) {
   .profile-pill:hover,
   .trophy-btn:hover,
-  .share-btn:hover {
+  .more-btn:hover {
     transform: translateY(-2px);
   }
 
@@ -675,4 +678,42 @@ body.home-page::before {
   font-size: 0.82rem;
   font-weight: 800;
   color: var(--ink-secondary);
+}
+
+/* Modal Créditos */
+.credits-box {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background: oklch(96.5% 0.012 300);
+  border: 2px solid var(--border-subtle);
+  margin-bottom: 1rem;
+}
+
+.credits-heading {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+  font-weight: 900;
+  color: var(--ink-primary);
+}
+
+.credits-list {
+  margin: 0 0 0.85rem;
+  padding-left: 1.15rem;
+  color: var(--ink-primary);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.credits-note {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.credits-share-btn {
+  width: 100%;
 }

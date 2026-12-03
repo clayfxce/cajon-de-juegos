@@ -30,11 +30,8 @@
                 <span class="trophy-label">Ranking</span>
             </button>
 
-            <button type="button" class="share-btn" id="shareBtn" aria-label="Compartir página">
-                <svg viewBox="0 0 24 24" class="ios-share-svg" aria-hidden="true">
-                    <path d="M12 3v11m0-11l-4 4m4-4l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M8 10H6.5A2.5 2.5 0 0 0 4 12.5v6A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-6a2.5 2.5 0 0 0-2.5-2.5H16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
+            <button type="button" class="more-btn" id="moreBtn" aria-label="Créditos y compartir">
+                <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
             </button>
         </div>
     </header>
@@ -423,11 +420,42 @@
           });
         }
 
+        function openCreditsModal() {
+          const shareSvg = `
+            <svg viewBox="0 0 24 24" class="ios-share-svg" aria-hidden="true">
+              <path d="M12 3v11m0-11l-4 4m4-4l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M8 10H6.5A2.5 2.5 0 0 0 4 12.5v6A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-6a2.5 2.5 0 0 0-2.5-2.5H16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>`;
+
+          const body = S.openSharedModal({
+            titleHtml: '<i class="fa-solid fa-circle-info"></i> Créditos',
+            accentColor: '#4c1d95',
+            bodyHtml: `
+              <div class="credits-box">
+                <p class="credits-heading">Creditos:</p>
+                <ul class="credits-list">
+                  <li>Joel Fernando Juarez Barron</li>
+                  <li>Alejandro Loredo Rojas</li>
+                  <li>Jorge Loredo Rojas</li>
+                  <li>Carlos Raul Torres Azpeitia</li>
+                </ul>
+                <p class="credits-note">Pagina hecha como proyecto de la clase de Administracion de Servidores en el septimo semestre de Ingenieria Informatica.</p>
+              </div>
+              <button type="button" class="cj-btn cj-btn--gold credits-share-btn" id="creditsShareBtn">
+                ${shareSvg}
+                <span>Compartir</span>
+              </button>
+            `
+          });
+
+          body.querySelector('#creditsShareBtn').addEventListener('click', openShareModal);
+        }
+
         document.getElementById('profileBtn').addEventListener('click', () => openProfileModal(false));
         document.getElementById('scoreboardBtn').addEventListener('click', () => {
           S.showScoreboardModal({ initialGame: 'tictactoe', initialTab: 'global' });
         });
-        document.getElementById('shareBtn').addEventListener('click', openShareModal);
+        document.getElementById('moreBtn').addEventListener('click', openCreditsModal);
 
         document.querySelectorAll('.carta[data-game]').forEach((card) => {
           card.addEventListener('click', (e) => {
