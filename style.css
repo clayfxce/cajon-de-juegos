@@ -149,6 +149,10 @@ body.home-page {
 /* ////////// CARTA ////////// */
 .carta {
   --card-accent: var(--accent-primary);
+  --card-bg: linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+  --card-title-color: var(--ink-primary);
+  --card-bar-color: var(--card-accent);
+  --card-bottom-lip: color-mix(in oklch, var(--card-accent) 30%, oklch(92% 0.02 300));
 
   position: relative;
   display: flex;
@@ -156,14 +160,14 @@ body.home-page {
   justify-content: space-between;
   min-height: 172px;
   padding: 0.95rem 1rem;
-  background: linear-gradient(180deg, oklch(100% 0 0) 0%, oklch(96.5% 0.012 300) 100%);
-  color: var(--ink-primary);
+  background: var(--card-bg);
+  color: var(--card-title-color);
   text-decoration: none;
   border: 4px solid var(--frame-white);
   border-radius: var(--radius-lg);
   box-shadow:
-    inset 0 3px 0 oklch(100% 0 0 / 0.9),
-    inset 0 -5px 0 color-mix(in oklch, var(--card-accent) 30%, oklch(92% 0.02 300)),
+    inset 0 2px 0 oklch(100% 0 0 / 0.35),
+    inset 0 -5px 0 var(--card-bottom-lip),
     var(--ledge-frame);
   cursor: pointer;
   touch-action: manipulation;
@@ -203,11 +207,45 @@ body.home-page {
   }
 }
 
-.carta--tictactoe { --card-accent: #2563eb; }
-.carta--simon     { --card-accent: #ef4444; }
-.carta--memorama  { --card-accent: #16a34a; }
-.carta--puzzle    { --card-accent: #d97706; }
-.carta--wordle    { --card-accent: #0891b2; }
+.carta--tictactoe {
+  --card-accent: #2563eb;
+  --card-bg: linear-gradient(160deg, #e0f2fe 0%, #bae6fd 100%);
+  --card-title-color: #1d4ed8;
+  --card-bar-color: #2563eb;
+  --card-bottom-lip: rgba(37, 99, 235, 0.28);
+}
+
+.carta--simon {
+  --card-accent: #ef4444;
+  --card-bg: linear-gradient(160deg, #2d163b 0%, #170d24 100%);
+  --card-title-color: #fda4af;
+  --card-bar-color: #ef4444;
+  --card-bottom-lip: rgba(239, 68, 68, 0.42);
+}
+
+.carta--memorama {
+  --card-accent: #16a34a;
+  --card-bg: linear-gradient(160deg, #15803d 0%, #0f5132 100%);
+  --card-title-color: #fef08a;
+  --card-bar-color: #fde047;
+  --card-bottom-lip: rgba(0, 0, 0, 0.25);
+}
+
+.carta--puzzle {
+  --card-accent: #d97706;
+  --card-bg: linear-gradient(160deg, #fffbeb 0%, #fde68a 100%);
+  --card-title-color: #b45309;
+  --card-bar-color: #d97706;
+  --card-bottom-lip: rgba(217, 119, 6, 0.28);
+}
+
+.carta--wordle {
+  --card-accent: #0891b2;
+  --card-bg: linear-gradient(160deg, #134e4a 0%, #0b2e33 100%);
+  --card-title-color: #5eead4;
+  --card-bar-color: #2dd4bf;
+  --card-bottom-lip: rgba(45, 212, 191, 0.35);
+}
 
 .carta-head,
 .carta-art {
@@ -217,20 +255,24 @@ body.home-page {
 .carta-head {
   display: flex;
   flex-direction: column;
-  gap: 0.32rem;
+  gap: 0.3rem;
 }
 
 .carta-titulo {
   font-family: var(--font-display);
-  font-size: clamp(0.98rem, 2.2vw, 1.2rem);
+  font-size: clamp(0.95rem, 2.2vw, 1.18rem);
   font-weight: 900;
-  letter-spacing: -0.015em;
-  color: var(--ink-primary);
+  letter-spacing: -0.01em;
+  color: var(--card-title-color);
   margin: 0;
 }
 
 .carta-accent-bar {
-  display: none;
+  display: block;
+  width: 38px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--card-bar-color);
 }
 
 .carta-art {
