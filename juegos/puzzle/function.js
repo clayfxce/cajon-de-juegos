@@ -107,7 +107,7 @@ function shuffle() {
 
 resetBtn.addEventListener('click', shuffle);
 gameScoreBtn.addEventListener('click', () => {
-  S.showScoreboardModal({ initialGame: 'puzzle', initialTab: 'global' });
+  S.showScoreboardModal({ initialGame: 'puzzle', initialTab: 'global', singleGame: true });
 });
 
 shuffle();

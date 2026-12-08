@@ -274,7 +274,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 gameScoreBtn.addEventListener('click', () => {
-  S.showScoreboardModal({ initialGame: 'wordle', initialTab: 'global' });
+  S.showScoreboardModal({ initialGame: 'wordle', initialTab: 'global', singleGame: true });
 });
 
 initGame();

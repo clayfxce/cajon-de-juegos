@@ -5,11 +5,11 @@
   const SCORES_KEY = 'cajon_scores_v1';
 
   const GAMES = {
-    tictactoe: { id: 'tictactoe', name: 'Tic Tac Toe', icon: 'fa-hashtag', color: '#3b82f6' },
-    simonsays: { id: 'simonsays', name: 'Simón dice', icon: 'fa-circle-dot', color: '#ef4444' },
-    memorama: { id: 'memorama', name: 'Memorama', icon: 'fa-clone', color: '#22c55e' },
-    puzzle: { id: 'puzzle', name: 'Puzzle', icon: 'fa-puzzle-piece', color: '#f59e0b' },
-    wordle: { id: 'wordle', name: 'Wordle', icon: 'fa-font', color: '#06b6d4' }
+    tictactoe: { id: 'tictactoe', name: 'Tic Tac Toe', shortName: 'Tic Tac', icon: 'fa-hashtag', color: '#2563eb' },
+    simonsays: { id: 'simonsays', name: 'Simón dice', shortName: 'Simón', icon: 'fa-circle-dot', color: '#ef4444' },
+    memorama: { id: 'memorama', name: 'Memorama', shortName: 'Memo', icon: 'fa-clone', color: '#16a34a' },
+    puzzle: { id: 'puzzle', name: 'Puzzle', shortName: 'Puzzle', icon: 'fa-puzzle-piece', color: '#d97706' },
+    wordle: { id: 'wordle', name: 'Wordle', shortName: 'Wordle', icon: 'fa-font', color: '#0891b2' }
   };
 
   const AVATAR_ICONS = [
@@ -238,6 +238,9 @@
     const titleEl = backdrop.querySelector('#cj-modal-title');
     const bodyEl = backdrop.querySelector('#cj-modal-body');
     const closeBtn = backdrop.querySelector('.cj-modal-close');
+    const existingTabs = modal.querySelector('.cj-folder-tabs');
+    if (existingTabs) existingTabs.remove();
+    modal.classList.remove('has-folder-tabs');
 
     backdrop.dataset.lockClose = lockClose ? 'true' : 'false';
     closeBtn.style.display = lockClose ? 'none' : 'inline-flex';
@@ -300,22 +303,17 @@
     });
   }
 
-  async function showScoreboardModal({ initialGame = 'tictactoe', initialTab = 'global' } = {}) {
+  async function showScoreboardModal({ initialGame = 'tictactoe', initialTab = 'global', singleGame = false } = {}) {
     let activeGame = GAMES[initialGame] ? initialGame : 'tictactoe';
     let activeTab = initialTab === 'personal' ? 'personal' : 'global';
 
-    const renderBody = async (bodyEl) => {
-      const gameTabsHtml = Object.values(GAMES)
-        .map(
-          (g) => `
-          <button type="button" class="cj-tab ${g.id === activeGame ? 'is-active' : ''}" data-game="${g.id}">
-            ${escapeHtml(g.name)}
-          </button>`
-        )
-        .join('');
-
-      bodyEl.innerHTML = `
-        <div class="cj-tabs" id="cj-sb-games">${gameTabsHtml}</div>
+    const gameMeta = GAMES[activeGame];
+    const bodyEl = openSharedModal({
+      titleHtml: singleGame
+        ? `<i class="fa-solid ${gameMeta.icon}"></i> Ranking · ${escapeHtml(gameMeta.name)}`
+        : '<i class="fa-solid fa-trophy"></i> Ranking',
+      accentColor: gameMeta.color,
+      bodyHtml: `
         <div class="cj-tabs" id="cj-sb-scope">
           <button type="button" class="cj-tab ${activeTab === 'global' ? 'is-active' : ''}" data-scope="global">
             <i class="fa-solid fa-globe"></i> Global
@@ -324,26 +322,65 @@
             <i class="fa-solid fa-user"></i> Personal
           </button>
         </div>
-        <div class="cj-score-list" id="cj-sb-list">
-          <div class="cj-empty"><i class="fa-solid fa-spinner fa-spin"></i> Cargando puntajes...</div>
+        <div class="cj-sb-panel" id="cj-sb-panel">
+          <div class="cj-score-list" id="cj-sb-list"></div>
         </div>
-      `;
+      `
+    });
 
-      bodyEl.querySelectorAll('#cj-sb-games .cj-tab').forEach((btn) => {
+    const backdrop = document.getElementById('cj-shared-modal-backdrop');
+    const modal = backdrop.querySelector('.cj-modal');
+
+    if (!singleGame) {
+      modal.classList.add('has-folder-tabs');
+      const folderBar = document.createElement('div');
+      folderBar.className = 'cj-folder-tabs';
+      folderBar.innerHTML = Object.values(GAMES)
+        .map(
+          (g) => `
+            <button type="button" class="cj-folder-tab ${g.id === activeGame ? 'is-active' : ''}" data-game="${g.id}" aria-label="${escapeHtml(g.name)}">
+              <i class="fa-solid ${g.icon}" aria-hidden="true"></i>
+              <span>${escapeHtml(g.shortName)}</span>
+            </button>`
+        )
+        .join('');
+      modal.insertBefore(folderBar, bodyEl);
+
+      folderBar.querySelectorAll('.cj-folder-tab').forEach((btn) => {
         btn.addEventListener('click', () => {
+          if (activeGame === btn.dataset.game) return;
           activeGame = btn.dataset.game;
-          renderBody(bodyEl);
+          folderBar.querySelectorAll('.cj-folder-tab').forEach((b) => {
+            b.classList.toggle('is-active', b.dataset.game === activeGame);
+          });
+          modal.style.setProperty('--modal-accent', GAMES[activeGame].color);
+          renderList(true);
         });
       });
+    }
 
-      bodyEl.querySelectorAll('#cj-sb-scope .cj-tab').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeTab = btn.dataset.scope;
-          renderBody(bodyEl);
+    bodyEl.querySelectorAll('#cj-sb-scope .cj-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (activeTab === btn.dataset.scope) return;
+        activeTab = btn.dataset.scope;
+        bodyEl.querySelectorAll('#cj-sb-scope .cj-tab').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.scope === activeTab);
         });
+        renderList(true);
       });
+    });
 
+    async function renderList(animate) {
+      const panelEl = bodyEl.querySelector('#cj-sb-panel');
       const listEl = bodyEl.querySelector('#cj-sb-list');
+
+      if (animate) {
+        panelEl.classList.remove('is-animating');
+        void panelEl.offsetWidth;
+        panelEl.classList.add('is-animating');
+      }
+
+      listEl.innerHTML = `<div class="cj-empty"><i class="fa-solid fa-spinner fa-spin"></i> Cargando puntajes...</div>`;
       const profile = getProfile();
 
       if (activeTab === 'personal') {
@@ -395,14 +432,9 @@
           })
           .join('');
       }
-    };
+    }
 
-    const bodyEl = openSharedModal({
-      titleHtml: '<i class="fa-solid fa-trophy"></i> Scoreboard',
-      accentColor: '#4c1d95',
-      bodyHtml: ''
-    });
-    renderBody(bodyEl);
+    renderList(false);
   }
 
   function navigateTo(url) {

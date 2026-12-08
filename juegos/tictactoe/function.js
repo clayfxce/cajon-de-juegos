@@ -174,7 +174,7 @@ function resetGame() {
 cells.forEach((cell) => cell.addEventListener('click', handleCellClick));
 resetBtn.addEventListener('click', resetGame);
 gameScoreBtn.addEventListener('click', () => {
-  S.showScoreboardModal({ initialGame: 'tictactoe', initialTab: 'global' });
+  S.showScoreboardModal({ initialGame: 'tictactoe', initialTab: 'global', singleGame: true });
 });
 
 resetGame();

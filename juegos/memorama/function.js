@@ -108,7 +108,7 @@ function flip(card) {
 
 resetBtn.addEventListener('click', init);
 gameScoreBtn.addEventListener('click', () => {
-  S.showScoreboardModal({ initialGame: 'memorama', initialTab: 'global' });
+  S.showScoreboardModal({ initialGame: 'memorama', initialTab: 'global', singleGame: true });
 });
 
 init();

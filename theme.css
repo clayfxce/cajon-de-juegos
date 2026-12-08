@@ -455,6 +455,75 @@ button.start:active {
   background: var(--modal-accent, var(--bg-canvas));
   color: var(--frame-white);
   border-bottom: 3px solid oklch(100% 0 0 / 0.25);
+  transition: background-color 220ms ease;
+}
+
+.cj-modal.has-folder-tabs .cj-modal-header {
+  border-bottom: none;
+  padding-bottom: 0.65rem;
+}
+
+.cj-folder-tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  padding: 0 0.65rem;
+  background: var(--modal-accent, var(--bg-canvas));
+  transition: background-color 220ms ease;
+}
+
+.cj-folder-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 0.45rem 0.2rem 0.42rem;
+  border: none;
+  border-radius: 12px 12px 0 0;
+  background: oklch(100% 0 0 / 0.16);
+  color: oklch(97% 0.02 300);
+  font-family: var(--font-display);
+  font-size: clamp(0.64rem, 2.3vw, 0.76rem);
+  font-weight: 800;
+  cursor: pointer;
+  transform: translateY(3px);
+  transition: background-color 180ms ease, color 180ms ease, transform 220ms var(--ease-bounce);
+}
+
+.cj-folder-tab i {
+  font-size: 0.9rem;
+}
+
+.cj-folder-tab span {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.cj-folder-tab.is-active {
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  transform: translateY(0);
+}
+
+@keyframes cjTabPanelIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cj-sb-panel.is-animating {
+  animation: cjTabPanelIn 220ms var(--ease-bounce) both;
 }
 
 .cj-modal-title {

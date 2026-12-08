@@ -111,5 +111,5 @@ async function handlePad(i) {
 pads.forEach((pad, i) => pad.addEventListener('click', () => handlePad(i)));
 startBtn.addEventListener('click', startNewGame);
 gameScoreBtn.addEventListener('click', () => {
-  S.showScoreboardModal({ initialGame: 'simonsays', initialTab: 'global' });
+  S.showScoreboardModal({ initialGame: 'simonsays', initialTab: 'global', singleGame: true });
 });

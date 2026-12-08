@@ -366,7 +366,7 @@
           });
 
           body.querySelector('#gmScoreBtn').addEventListener('click', () => {
-            S.showScoreboardModal({ initialGame: cfg.id, initialTab: 'personal' });
+            S.showScoreboardModal({ initialGame: cfg.id, initialTab: 'personal', singleGame: true });
           });
 
           const rulesBox = body.querySelector('#gmRulesBox');
