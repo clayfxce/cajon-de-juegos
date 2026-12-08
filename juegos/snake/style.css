@@ -1,0 +1,52 @@
+@import url("../../theme.css");
+
+/* Fondo verde bosque acorde al icono de Snake */
+:root {
+  --bg-canvas: oklch(34% 0.14 148);
+  --bg-canvas-light: oklch(44% 0.16 148);
+  --bg-canvas-dark: oklch(23% 0.10 148);
+  --bg-stage: oklch(25% 0.11 148);
+  --shadow-purple: oklch(17% 0.08 148);
+  --ink-muted-on-purple: oklch(93% 0.04 148);
+}
+
+#snakeCanvas {
+  display: block;
+  width: min(310px, 78vw, 39dvh);
+  height: min(310px, 78vw, 39dvh);
+  border-radius: var(--radius-md);
+  background-color: #052e16;
+  touch-action: none;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, clamp(46px, 12vw, 56px));
+  grid-template-rows: repeat(2, clamp(42px, 6.2dvh, 50px));
+  gap: clamp(5px, 1dvh, 8px);
+  margin: clamp(0.6rem, 1.6dvh, 1.1rem) 0 auto;
+}
+
+.dpad-up    { grid-column: 2; grid-row: 1; }
+.dpad-left  { grid-column: 1; grid-row: 2; }
+.dpad-down  { grid-column: 2; grid-row: 2; }
+.dpad-right { grid-column: 3; grid-row: 2; }
+
+.dpad-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid var(--frame-white);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, var(--friv-gold-hover) 0%, var(--friv-gold) 100%);
+  color: var(--friv-gold-ink);
+  font-size: 1.25rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 3px 0 var(--shadow-purple);
+}
+
+.dpad-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}

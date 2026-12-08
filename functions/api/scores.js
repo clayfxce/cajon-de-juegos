@@ -1,4 +1,7 @@
-const VALID_GAMES = ['tictactoe', 'simonsays', 'memorama', 'puzzle', 'wordle'];
+const VALID_GAMES = [
+  'tictactoe', 'simonsays', 'memorama', 'puzzle', 'wordle',
+  'snake', 'whacamole', 'pong'
+];
 const MAX_STORED_PER_GAME = 50;
 const TOP_LIMIT = 10;
 

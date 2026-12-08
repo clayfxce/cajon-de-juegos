@@ -1,0 +1,21 @@
+@import url("../../theme.css");
+
+/* Fondo azul-indigo eléctrico acorde al icono de Air Pong */
+:root {
+  --bg-canvas: oklch(34% 0.16 250);
+  --bg-canvas-light: oklch(44% 0.18 248);
+  --bg-canvas-dark: oklch(22% 0.12 252);
+  --bg-stage: oklch(24% 0.13 250);
+  --shadow-purple: oklch(16% 0.09 252);
+  --ink-muted-on-purple: oklch(93% 0.03 245);
+}
+
+#pongCanvas {
+  display: block;
+  width: min(320px, 80vw, 44dvh);
+  height: auto;
+  aspect-ratio: 320 / 420;
+  border-radius: var(--radius-md);
+  background-color: #0f172a;
+  touch-action: none;
+}

@@ -45,7 +45,7 @@ body.home-page::before {
   z-index: 10;
   flex-shrink: 0;
   width: 100%;
-  max-width: 920px;
+  max-width: 1040px;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -170,7 +170,7 @@ body.home-page::before {
 
 .cuerpo {
   width: 100%;
-  max-width: 920px;
+  max-width: 1040px;
   margin: auto;
   padding-inline: clamp(1rem, 4vw, 2rem);
 }
@@ -203,10 +203,11 @@ body.home-page::before {
 
 /* //////////////////////////// */
 /* //////// CUADRÍCULA //////// */
+/* 4x2 en PC para 8 juegos */
 .cajon {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(0.75rem, 2vw, 1.15rem);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.75rem, 1.8vw, 1.1rem);
 }
 
 /* /////////////////////////// */
@@ -312,6 +313,30 @@ body.home-page::before {
   --card-bottom-lip: rgba(45, 212, 191, 0.35);
 }
 
+.carta--snake {
+  --card-accent: #16a34a;
+  --card-bg: linear-gradient(160deg, #166534 0%, #052e16 100%);
+  --card-title-color: #86efac;
+  --card-bar-color: #4ade80;
+  --card-bottom-lip: rgba(74, 222, 128, 0.35);
+}
+
+.carta--whacamole {
+  --card-accent: #ea580c;
+  --card-bg: linear-gradient(160deg, #fff7ed 0%, #fed7aa 100%);
+  --card-title-color: #c2410c;
+  --card-bar-color: #ea580c;
+  --card-bottom-lip: rgba(234, 88, 12, 0.28);
+}
+
+.carta--pong {
+  --card-accent: #0284c7;
+  --card-bg: linear-gradient(160deg, #1e1b4b 0%, #0f172a 100%);
+  --card-title-color: #38bdf8;
+  --card-bar-color: #38bdf8;
+  --card-bottom-lip: rgba(56, 189, 248, 0.36);
+}
+
 .carta-head,
 .carta-art {
   pointer-events: none;
@@ -357,7 +382,7 @@ body.home-page::before {
   display: block;
 }
 
-/* Móvil: 2 columnas compactas sin scroll y cabecera más baja */
+/* Móvil: 2x4 con scroll suave interno para 8 tarjetas cómodas */
 @media (max-width: 780px) {
   .home-topbar {
     padding:
@@ -367,12 +392,13 @@ body.home-page::before {
   }
 
   .home-scroll {
-    overflow: hidden;
-    touch-action: none;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
     padding:
-      2px
+      6px
       0
-      calc(10px + env(safe-area-inset-bottom));
+      calc(22px + env(safe-area-inset-bottom));
   }
 
   .cuerpo {
@@ -380,42 +406,42 @@ body.home-page::before {
   }
 
   .hero {
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   #cajon-titulo {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
     line-height: 1.08;
-    margin: 0 0 2px;
+    margin: 0 0 4px;
   }
 
   #cajon-descripcion {
-    font-size: 0.82rem;
-    line-height: 1.3;
+    font-size: 0.84rem;
+    line-height: 1.32;
   }
 
   .cajon {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
+    gap: 10px;
   }
 
   .carta {
     min-height: 0;
-    aspect-ratio: 1.48 / 1;
-    padding: 10px 12px;
+    aspect-ratio: 1.15 / 1;
+    padding: 12px;
     overflow: hidden;
   }
 
   .carta-art {
-    margin-top: 2px;
+    margin-top: 4px;
   }
 
   .cartoon-svg {
     width: auto;
     height: 100%;
-    max-width: 92px;
-    max-height: 66px;
+    max-width: 94px;
+    max-height: 76px;
   }
 }
 

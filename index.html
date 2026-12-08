@@ -150,6 +150,61 @@
                         </svg>
                     </div>
                 </a>
+
+                <!-- Snake -->
+                <a class="carta carta--snake" href="juegos/snake/index.html" data-game="snake">
+                    <div class="carta-head">
+                        <h2 class="carta-titulo">Snake</h2>
+                        <span class="carta-accent-bar" aria-hidden="true"></span>
+                    </div>
+                    <div class="carta-art" aria-hidden="true">
+                        <svg viewBox="0 0 100 84" class="cartoon-svg">
+                            <rect x="12" y="8" width="76" height="68" rx="14" fill="#14532d" stroke="#86efac" stroke-width="3.5"/>
+                            <path d="M26 56 H52 V36 H34 V22 H60" fill="none" stroke="#4ade80" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="60" cy="22" r="7" fill="#22c55e" stroke="#bbf7d0" stroke-width="2"/>
+                            <circle cx="62.5" cy="19.5" r="2" fill="#ffffff"/>
+                            <circle cx="62.5" cy="24.5" r="2" fill="#ffffff"/>
+                            <circle cx="72" cy="54" r="7" fill="#ef4444" stroke="#fecaca" stroke-width="2"/>
+                            <path d="M72 47 Q75 42 78 44" fill="none" stroke="#86efac" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- Whac-A-Mole -->
+                <a class="carta carta--whacamole" href="juegos/whacamole/index.html" data-game="whacamole">
+                    <div class="carta-head">
+                        <h2 class="carta-titulo">Whac-A-Mole</h2>
+                        <span class="carta-accent-bar" aria-hidden="true"></span>
+                    </div>
+                    <div class="carta-art" aria-hidden="true">
+                        <svg viewBox="0 0 100 84" class="cartoon-svg">
+                            <ellipse cx="50" cy="64" rx="34" ry="12" fill="#451a03" stroke="#92400e" stroke-width="3"/>
+                            <path d="M28 63 V42 C28 24 72 24 72 42 V63 Z" fill="#b45309" stroke="#451a03" stroke-width="3.5"/>
+                            <circle cx="41" cy="40" r="4" fill="#1c1917"/>
+                            <circle cx="59" cy="40" r="4" fill="#1c1917"/>
+                            <ellipse cx="50" cy="48" rx="7" ry="5" fill="#fb7185" stroke="#451a03" stroke-width="2"/>
+                            <path d="M68 16 L84 26 L79 34 L63 24 Z" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5" stroke-linejoin="round"/>
+                            <line x1="76" y1="29" x2="88" y2="12" stroke="#fde047" stroke-width="4" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <!-- Air Pong -->
+                <a class="carta carta--pong" href="juegos/pong/index.html" data-game="pong">
+                    <div class="carta-head">
+                        <h2 class="carta-titulo">Air Pong</h2>
+                        <span class="carta-accent-bar" aria-hidden="true"></span>
+                    </div>
+                    <div class="carta-art" aria-hidden="true">
+                        <svg viewBox="0 0 100 84" class="cartoon-svg">
+                            <rect x="16" y="6" width="68" height="72" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="3.5"/>
+                            <line x1="22" y1="42" x2="78" y2="42" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 5" opacity="0.55"/>
+                            <rect x="33" y="14" width="34" height="8" rx="4" fill="#fb7185" stroke="#ffffff" stroke-width="1.5"/>
+                            <rect x="29" y="62" width="42" height="8" rx="4" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+                            <circle cx="54" cy="37" r="7" fill="#fde047" stroke="#ffffff" stroke-width="2"/>
+                        </svg>
+                    </div>
+                </a>
             </div>
         </div>
     </main>
@@ -217,6 +272,42 @@
             rules: '600 pts en el 1er intento hasta 100 pts en el 6to intento, más bono por racha de victorias.',
             modes: [
               { id: 'classic', label: 'Clásico (5 letras)' }
+            ]
+          },
+          snake: {
+            id: 'snake',
+            name: 'Snake',
+            color: '#15803d',
+            href: 'juegos/snake/index.html',
+            desc: 'Guía la serpiente, come manzanas y crece sin chocar con las paredes ni contigo.',
+            rules: 'Desliza o usa la cruceta. Cada manzana suma 10 pts (15 pts en modo Rápido).',
+            modes: [
+              { id: 'normal', label: 'Normal' },
+              { id: 'fast', label: 'Rápido' }
+            ]
+          },
+          whacamole: {
+            id: 'whacamole',
+            name: 'Whac-A-Mole',
+            color: '#ea580c',
+            href: 'juegos/whacamole/index.html',
+            desc: 'Golpea a los topos antes de que se escondan en 30 segundos.',
+            rules: 'Topo normal: +10 pts. Topo dorado: +30 pts. ¡Mantén tu racha sin fallar!',
+            modes: [
+              { id: 'normal', label: 'Normal (30s)' },
+              { id: 'frenzy', label: 'Frenético (30s)' }
+            ]
+          },
+          pong: {
+            id: 'pong',
+            name: 'Air Pong',
+            color: '#0284c7',
+            href: 'juegos/pong/index.html',
+            desc: 'Mesa vertical de hockey/pong con barras anchas para controlar con el dedo.',
+            rules: 'Primero en llegar a 5 goles gana. Victoria vs Bot: +200 pts (+20 pts por diferencia). vs Amigo: +80 pts.',
+            modes: [
+              { id: 'bot', label: 'vs Bot (IA)' },
+              { id: 'friend', label: 'vs Amigo' }
             ]
           }
         };

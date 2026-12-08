@@ -9,7 +9,10 @@
     simonsays: { id: 'simonsays', name: 'Simón dice', shortName: 'Simón', icon: 'fa-circle-dot', color: '#ef4444' },
     memorama: { id: 'memorama', name: 'Memorama', shortName: 'Memo', icon: 'fa-clone', color: '#16a34a' },
     puzzle: { id: 'puzzle', name: 'Puzzle', shortName: 'Puzzle', icon: 'fa-puzzle-piece', color: '#d97706' },
-    wordle: { id: 'wordle', name: 'Wordle', shortName: 'Wordle', icon: 'fa-font', color: '#0891b2' }
+    wordle: { id: 'wordle', name: 'Wordle', shortName: 'Wordle', icon: 'fa-font', color: '#0891b2' },
+    snake: { id: 'snake', name: 'Snake', shortName: 'Snake', icon: 'fa-worm', color: '#15803d' },
+    whacamole: { id: 'whacamole', name: 'Whac-A-Mole', shortName: 'Topos', icon: 'fa-hammer', color: '#ea580c' },
+    pong: { id: 'pong', name: 'Air Pong', shortName: 'Pong', icon: 'fa-table-tennis-paddle-ball', color: '#0284c7' }
   };
 
   const AVATAR_ICONS = [
@@ -76,8 +79,14 @@
   }
 
   function getLocalScoresData() {
-    const emptyBest = { tictactoe: 0, simonsays: 0, memorama: 0, puzzle: 0, wordle: 0 };
-    const emptyHistory = { tictactoe: [], simonsays: [], memorama: [], puzzle: [], wordle: [] };
+    const emptyBest = {
+      tictactoe: 0, simonsays: 0, memorama: 0, puzzle: 0,
+      wordle: 0, snake: 0, whacamole: 0, pong: 0
+    };
+    const emptyHistory = {
+      tictactoe: [], simonsays: [], memorama: [], puzzle: [],
+      wordle: [], snake: [], whacamole: [], pong: []
+    };
     try {
       const raw = localStorage.getItem(SCORES_KEY);
       if (!raw) return { best: { ...emptyBest }, history: { ...emptyHistory } };

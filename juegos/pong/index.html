@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="../../src/sackboy.png">
+  <title>Air Pong</title>
+  <link rel="stylesheet" href="../../src/iconos/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="game-page">
+  <div class="game-topbar">
+    <a class="back" href="../../index.html" aria-label="Volver al menú">
+      <i class="fa-solid fa-chevron-left"></i>
+    </a>
+    <div class="game-topbar-right">
+      <span class="mode-pill" id="modeBadge">vs Bot</span>
+      <button type="button" class="btn-icon" id="gameScoreBtn" aria-label="Scoreboard">
+        <i class="fa-solid fa-trophy"></i>
+      </button>
+    </div>
+  </div>
+
+  <h1>Air Pong</h1>
+  <p id="status">Tú: 0 · Bot: 0 (a 5 goles)</p>
+
+  <div class="game-stage" id="stage">
+    <canvas id="pongCanvas" width="320" height="420"></canvas>
+  </div>
+
+  <button class="btn-reset" id="resetBtn">Reiniciar</button>
+
+  <script src="../../shared.js"></script>
+  <script src="function.js"></script>
+</body>
+</html>

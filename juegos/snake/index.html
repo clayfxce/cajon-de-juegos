@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="../../src/sackboy.png">
+  <title>Snake</title>
+  <link rel="stylesheet" href="../../src/iconos/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="game-page">
+  <div class="game-topbar">
+    <a class="back" href="../../index.html" aria-label="Volver al menú">
+      <i class="fa-solid fa-chevron-left"></i>
+    </a>
+    <div class="game-topbar-right">
+      <span class="mode-pill" id="modeBadge">Normal</span>
+      <button type="button" class="btn-icon" id="gameScoreBtn" aria-label="Scoreboard">
+        <i class="fa-solid fa-trophy"></i>
+      </button>
+    </div>
+  </div>
+
+  <h1>Snake</h1>
+  <p id="status">Puntos: 0 · Desliza o usa la cruceta</p>
+
+  <div class="game-stage" id="stage">
+    <canvas id="snakeCanvas" width="320" height="320"></canvas>
+  </div>
+
+  <div class="dpad" aria-label="Controles">
+    <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Arriba">
+      <i class="fa-solid fa-caret-up"></i>
+    </button>
+    <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Izquierda">
+      <i class="fa-solid fa-caret-left"></i>
+    </button>
+    <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Abajo">
+      <i class="fa-solid fa-caret-down"></i>
+    </button>
+    <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Derecha">
+      <i class="fa-solid fa-caret-right"></i>
+    </button>
+  </div>
+
+  <script src="../../shared.js"></script>
+  <script src="function.js"></script>
+</body>
+</html>

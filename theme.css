@@ -469,12 +469,19 @@ button.start:active {
   gap: 4px;
   padding: 0 0.65rem;
   background: var(--modal-accent, var(--bg-canvas));
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   transition: background-color 220ms ease;
 }
 
+.cj-folder-tabs::-webkit-scrollbar {
+  display: none;
+}
+
 .cj-folder-tab {
-  flex: 1 1 0;
-  min-width: 0;
+  flex: 1 0 auto;
+  min-width: 56px;
   display: flex;
   flex-direction: column;
   align-items: center;

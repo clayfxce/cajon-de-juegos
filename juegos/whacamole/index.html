@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" href="../../src/sackboy.png">
+  <title>Whac-A-Mole</title>
+  <link rel="stylesheet" href="../../src/iconos/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="game-page">
+  <div class="game-topbar">
+    <a class="back" href="../../index.html" aria-label="Volver al menú">
+      <i class="fa-solid fa-chevron-left"></i>
+    </a>
+    <div class="game-topbar-right">
+      <span class="mode-pill" id="modeBadge">Normal 30s</span>
+      <button type="button" class="btn-icon" id="gameScoreBtn" aria-label="Scoreboard">
+        <i class="fa-solid fa-trophy"></i>
+      </button>
+    </div>
+  </div>
+
+  <h1>Whac-A-Mole</h1>
+  <p id="status">Tiempo: 30s · Puntos: 0</p>
+
+  <div class="game-stage" id="stage">
+    <div class="mole-grid" id="moleGrid"></div>
+  </div>
+
+  <button class="btn-primary" id="startBtn">Empezar</button>
+
+  <script src="../../shared.js"></script>
+  <script src="function.js"></script>
+</body>
+</html>
