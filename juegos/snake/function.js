@@ -6,6 +6,7 @@ const scoreValEl = document.getElementById('scoreVal');
 const applesValEl = document.getElementById('applesVal');
 const stageEl = document.getElementById('stage');
 const modeBadge = document.getElementById('modeBadge');
+const restartBtn = document.getElementById('restartBtn');
 const gameScoreBtn = document.getElementById('gameScoreBtn');
 
 const rawMode = S.getQueryParam('mode');
@@ -253,6 +254,8 @@ document.querySelectorAll('.dpad-btn').forEach((btn) => {
 });
 
 document.addEventListener('keydown', (e) => {
+  const modalBackdrop = document.getElementById('cj-shared-modal-backdrop');
+  if (modalBackdrop && !modalBackdrop.hidden) return;
   const k = e.key.toLowerCase();
   if (k === 'arrowup' || k === 'w') setDirection('up');
   else if (k === 'arrowdown' || k === 's') setDirection('down');
@@ -283,6 +286,7 @@ canvas.addEventListener('touchmove', (e) => {
   touchStartY = t.clientY;
 }, { passive: true });
 
+restartBtn.addEventListener('click', initGame);
 gameScoreBtn.addEventListener('click', () => {
   S.showScoreboardModal({ initialGame: 'snake', initialTab: 'global', singleGame: true });
 });

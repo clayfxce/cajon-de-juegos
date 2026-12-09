@@ -160,6 +160,9 @@ body.game-page > h1 {
   justify-content: center;
   color: #ef4444;
   font-size: 1.15rem;
+  transform: translate(-50%, 155%);
+  visibility: hidden;
+  transition: transform 140ms var(--ease-bounce), visibility 0s linear 140ms;
 }
 
 .bomb::before {
@@ -186,6 +189,8 @@ body.game-page > h1 {
 
 .hole.is-bomb .bomb {
   transform: translate(-50%, 4%);
+  visibility: visible;
+  transition: transform 140ms var(--ease-bounce), visibility 0s linear 0s;
 }
 
 .hole.is-boom {

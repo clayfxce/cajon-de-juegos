@@ -10,6 +10,10 @@
   --ink-muted-on-purple: oklch(93% 0.04 148);
 }
 
+#hudApples i {
+  color: #ef4444;
+}
+
 #snakeCanvas {
   display: block;
   width: min(310px, 78vw, 39dvh);

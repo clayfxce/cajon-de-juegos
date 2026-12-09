@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = 'v2.6.3';
+  const APP_VERSION = 'v2.7.0';
   const PROFILE_KEY = 'cajon_profile_v1';
   const SCORES_KEY = 'cajon_scores_v1';
   const THEME_KEY = 'cajon_theme_v1';
@@ -327,6 +327,9 @@
       .replace(/"/g, '&quot;');
   }
 
+  let lastFocusedBeforeModal = null;
+  let modalKeydownAttached = false;
+
   function ensureModalRoot() {
     let backdrop = document.getElementById('cj-shared-modal-backdrop');
     if (backdrop) return backdrop;
@@ -336,7 +339,7 @@
     backdrop.className = 'cj-modal-backdrop';
     backdrop.hidden = true;
     backdrop.innerHTML = `
-      <div class="cj-modal" role="dialog" aria-modal="true" aria-labelledby="cj-modal-title">
+      <div class="cj-modal" role="dialog" aria-modal="true" aria-labelledby="cj-modal-title" tabindex="-1">
         <div class="cj-modal-header">
           <h2 class="cj-modal-title" id="cj-modal-title"></h2>
           <button type="button" class="cj-modal-close" aria-label="Cerrar">
@@ -358,6 +361,37 @@
         closeSharedModal();
       }
     });
+
+    if (!modalKeydownAttached) {
+      modalKeydownAttached = true;
+      document.addEventListener('keydown', (e) => {
+        const bd = document.getElementById('cj-shared-modal-backdrop');
+        if (!bd || bd.hidden) return;
+        if (e.key === 'Escape' && bd.dataset.lockClose !== 'true') {
+          e.preventDefault();
+          closeSharedModal();
+          return;
+        }
+        if (e.key === 'Tab') {
+          const modalEl = bd.querySelector('.cj-modal');
+          const focusables = Array.from(
+            modalEl.querySelectorAll(
+              'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+            )
+          ).filter((el) => el.offsetParent !== null);
+          if (focusables.length === 0) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+    }
     return backdrop;
   }
 
@@ -367,10 +401,17 @@
       backdrop.classList.remove('is-open');
       backdrop.hidden = true;
     }
+    if (lastFocusedBeforeModal && lastFocusedBeforeModal.isConnected && typeof lastFocusedBeforeModal.focus === 'function') {
+      lastFocusedBeforeModal.focus();
+    }
+    lastFocusedBeforeModal = null;
   }
 
   function openSharedModal({ titleHtml, bodyHtml, accentColor, lockClose = false }) {
     const backdrop = ensureModalRoot();
+    if (backdrop.hidden && document.activeElement instanceof HTMLElement) {
+      lastFocusedBeforeModal = document.activeElement;
+    }
     const modal = backdrop.querySelector('.cj-modal');
     const titleEl = backdrop.querySelector('#cj-modal-title');
     const bodyEl = backdrop.querySelector('#cj-modal-body');
@@ -391,6 +432,17 @@
     modal.style.animation = 'none';
     void modal.offsetWidth;
     modal.style.animation = '';
+
+    requestAnimationFrame(() => {
+      const firstInputOrBtn = bodyEl.querySelector('input:not([readonly]), button:not([disabled])');
+      if (firstInputOrBtn) {
+        firstInputOrBtn.focus({ preventScroll: true });
+      } else if (!lockClose) {
+        closeBtn.focus({ preventScroll: true });
+      } else {
+        modal.focus({ preventScroll: true });
+      }
+    });
     return bodyEl;
   }
 

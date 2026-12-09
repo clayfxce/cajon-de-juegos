@@ -48,15 +48,17 @@ function init() {
   updateHud();
   statusEl.textContent = `Encuentra las ${PAIRS_COUNT} parejas`;
 
-  shuffled().forEach((icon) => {
-    const card = document.createElement('div');
+  shuffled().forEach((icon, idx) => {
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = 'card';
     card.dataset.icon = icon;
+    card.setAttribute('aria-label', `Carta ${idx + 1}`);
     card.innerHTML = `
-      <div class="inner">
-        <div class="face back"></div>
-        <div class="face front">${icon}</div>
-      </div>`;
+      <span class="inner">
+        <span class="face back"></span>
+        <span class="face front">${icon}</span>
+      </span>`;
     card.addEventListener('click', () => flip(card));
     gridEl.appendChild(card);
   });

@@ -109,8 +109,10 @@
   transition: border-color var(--transition-fast);
 }
 
-.key:hover {
-  border-color: var(--friv-gold);
+@media (hover: hover) {
+  .key:hover {
+    border-color: var(--friv-gold);
+  }
 }
 
 .key:active {

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="icon" href="../../src/iconos-web/ring-solid.png">
@@ -24,6 +24,9 @@
   </div>
 
   <h1>Simón dice</h1>
+  <div class="game-hud">
+    <span class="hud-stat hud-stat--gold"><i class="fa-solid fa-layer-group" aria-hidden="true"></i> <span id="score">Ronda: 0</span></span>
+  </div>
   <p id="status">Presiona "Empezar" para ver la secuencia.</p>
 
   <div class="game-stage" id="stage">
@@ -35,7 +38,6 @@
     </div>
   </div>
 
-  <div class="score" id="score">Ronda: 0</div>
   <button class="start" id="start">Empezar</button>
 
   <script src="../../shared.js"></script>

@@ -80,6 +80,7 @@ function placeMark(index, player) {
   board[index] = player;
   const cell = cells[index];
   cell.textContent = player;
+  cell.setAttribute('aria-label', `Casilla ${index + 1}, ${player}`);
   cell.classList.add(player.toLowerCase(), 'pop');
 }
 
@@ -130,7 +131,7 @@ async function finishRound(result) {
 }
 
 function handleCellClick(e) {
-  const index = Number(e.target.getAttribute('data-index'));
+  const index = Number(e.currentTarget.getAttribute('data-index'));
   if (board[index] !== '' || !isGameActive || botThinking) return;
 
   placeMark(index, currentPlayer);
@@ -168,8 +169,9 @@ function resetGame() {
   botThinking = false;
   currentPlayer = 'X';
   statusText.textContent = mode === 'bot' ? 'Tu turno (X)' : 'Turno de: X';
-  cells.forEach((cell) => {
+  cells.forEach((cell, idx) => {
     cell.textContent = '';
+    cell.setAttribute('aria-label', `Casilla ${idx + 1}`);
     cell.classList.remove('x', 'o', 'pop');
   });
 }

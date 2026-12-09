@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <link rel="icon" href="src/sackboy.png">
     <title>Cajón de juegos</title>
     <link rel="stylesheet" href="src/iconos/css/all.min.css">
@@ -40,7 +40,7 @@
     <main class="home-scroll">
         <div class="cuerpo">
             <section class="hero">
-                <h1 id="cajon-titulo" title="Toca para cambiar entre tema navideño y original">Cajón de juegos en HTML.</h1>
+                <h1 id="cajon-titulo" role="button" tabindex="0" aria-pressed="false" title="Toca para cambiar entre tema navideño y original">Cajón de juegos en HTML.</h1>
                 <p id="cajon-descripcion">Ocho juegos arcade en HTML, desde nuestro servidor en Debian.</p>
             </section>
 
@@ -369,6 +369,8 @@
           const previewBadge = body.querySelector('#profPreviewBadge');
           const previewIcon = body.querySelector('#profPreviewIcon');
           const nameInput = body.querySelector('#profNameInput');
+          const iconsGrid = body.querySelector('.prof-icons-grid');
+          iconsGrid.style.setProperty('--selected-avatar-color', selectedColor);
 
           body.querySelectorAll('.prof-icon-opt').forEach((btn) => {
             btn.addEventListener('click', () => {
@@ -383,6 +385,7 @@
             btn.addEventListener('click', () => {
               selectedColor = btn.dataset.color;
               previewBadge.style.background = selectedColor;
+              iconsGrid.style.setProperty('--selected-avatar-color', selectedColor);
               body.querySelectorAll('.prof-color-opt').forEach((b) => b.classList.remove('is-selected'));
               btn.classList.add('is-selected');
             });
@@ -536,7 +539,7 @@
             bodyHtml: `
               <div class="credits-box">
                 <div class="credits-top-row">
-                  <p class="credits-heading">Creditos:</p>
+                  <p class="credits-heading">Créditos:</p>
                   <span class="version-pill">Versión ${S.escapeHtml(S.APP_VERSION)}</span>
                 </div>
                 <ul class="credits-list">
@@ -545,7 +548,7 @@
                   <li>Jorge Loredo Rojas</li>
                   <li>Carlos Raul Torres Azpeitia</li>
                 </ul>
-                <p class="credits-note">Pagina hecha como proyecto de la clase de Administracion de Servidores en el septimo semestre de Ingenieria Informatica.</p>
+                <p class="credits-note">Página hecha como proyecto de la clase de Administración de Servidores en el séptimo semestre de Ingeniería Informática.</p>
               </div>
               <button type="button" class="cj-btn cj-btn--gold credits-share-btn" id="creditsShareBtn">
                 ${shareSvg}
@@ -557,8 +560,19 @@
           body.querySelector('#creditsShareBtn').addEventListener('click', openShareModal);
         }
 
-        document.getElementById('cajon-titulo').addEventListener('click', () => {
-          S.toggleTheme();
+        const titleToggleEl = document.getElementById('cajon-titulo');
+        const syncThemeAria = (theme) => {
+          titleToggleEl.setAttribute('aria-pressed', theme === 'christmas' ? 'true' : 'false');
+        };
+        syncThemeAria(S.getTheme());
+        titleToggleEl.addEventListener('click', () => {
+          syncThemeAria(S.toggleTheme());
+        });
+        titleToggleEl.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            syncThemeAria(S.toggleTheme());
+          }
         });
         document.getElementById('profileBtn').addEventListener('click', () => openProfileModal(false));
         document.getElementById('scoreboardBtn').addEventListener('click', () => {

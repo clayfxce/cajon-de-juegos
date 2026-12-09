@@ -37,7 +37,7 @@
   --accent-secondary-soft: oklch(94% 0.05 22);
 
   /* --- Estados semánticos --- */
-  --state-success: oklch(64% 0.21 142);
+  --state-success: oklch(50% 0.17 145);
   --state-success-soft: oklch(93% 0.07 142);
   --state-success-ink: oklch(99% 0.005 142);
 
@@ -73,6 +73,7 @@
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
   --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
   --focus-ring: 3px solid var(--friv-gold);
+  --modal-scrim: oklch(14% 0.11 302 / 0.78);
 }
 
 /* ==========================================================================
@@ -85,6 +86,7 @@ html[data-theme="christmas"] {
   --bg-stage: oklch(27% 0.15 22);
   --shadow-purple: oklch(17% 0.10 20);
   --ink-muted-on-purple: oklch(95% 0.02 25);
+  --modal-scrim: oklch(12% 0.08 20 / 0.78);
 }
 
 html[data-theme="christmas"],
@@ -183,6 +185,7 @@ a:focus {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
+[role="button"]:focus-visible,
 .cell:focus-visible,
 .card:focus-visible {
   outline: var(--focus-ring);
@@ -262,11 +265,11 @@ body.game-page > #xmasSnowCanvas {
   box-shadow: 0 3px 0 var(--shadow-purple);
 }
 
-.mode-pill[data-tier="easy"]   { background-color: #16a34a; color: #ffffff; }
+.mode-pill[data-tier="easy"]   { background-color: #15803d; color: #ffffff; }
 .mode-pill[data-tier="normal"] { background-color: #2563eb; color: #ffffff; }
-.mode-pill[data-tier="hard"]   { background-color: #ea580c; color: #ffffff; }
+.mode-pill[data-tier="hard"]   { background-color: #c2410c; color: #ffffff; }
 .mode-pill[data-tier="bot"]    { background-color: #7c3aed; color: #ffffff; }
-.mode-pill[data-tier="friend"] { background-color: #0891b2; color: #ffffff; }
+.mode-pill[data-tier="friend"] { background-color: #0e7490; color: #ffffff; }
 
 .btn-icon {
   position: relative;
@@ -275,7 +278,7 @@ body.game-page > #xmasSnowCanvas {
   justify-content: center;
   width: 42px;
   height: 42px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   border: 3px solid var(--frame-white);
   background: var(--bg-surface);
   color: var(--ink-primary);
@@ -283,10 +286,6 @@ body.game-page > #xmasSnowCanvas {
   cursor: pointer;
   box-shadow: 0 4px 0 var(--shadow-purple);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
-}
-
-.btn-icon:hover {
-  transform: translateY(-2px);
 }
 
 .btn-icon:active {
@@ -301,7 +300,7 @@ a.back {
   justify-content: center;
   width: 42px;
   height: 42px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   border: 3px solid var(--frame-white);
   background: linear-gradient(180deg, var(--friv-gold-hover) 0%, var(--friv-gold) 100%);
   color: var(--friv-gold-ink);
@@ -315,14 +314,20 @@ a.back {
     filter var(--transition-fast);
 }
 
-a.back:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.05);
-}
-
 a.back:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--shadow-purple);
+}
+
+@media (hover: hover) {
+  .btn-icon:hover {
+    transform: translateY(-2px);
+  }
+
+  a.back:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+  }
 }
 
 body.game-page > h1 {
@@ -433,12 +438,14 @@ button.start {
     filter var(--transition-fast);
 }
 
-.btn-primary:hover,
-.btn-reset:hover,
-button.reset:hover,
-button.start:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.05);
+@media (hover: hover) {
+  .btn-primary:hover,
+  .btn-reset:hover,
+  button.reset:hover,
+  button.start:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.05);
+  }
 }
 
 .btn-primary:active,
@@ -513,7 +520,7 @@ button.start:active {
     calc(1rem + env(safe-area-inset-top))
     1rem
     calc(1rem + env(safe-area-inset-bottom));
-  background-color: oklch(14% 0.11 302 / 0.78);
+  background-color: var(--modal-scrim);
 }
 
 .cj-modal-backdrop.is-open {
@@ -559,6 +566,10 @@ button.start:active {
 }
 
 /* Nieve acumulada cartoon suave sobre modales y tableros en tema navideño */
+html[data-theme="christmas"] .cj-modal-header {
+  padding-top: 1.45rem;
+}
+
 html[data-theme="christmas"] .cj-modal::after,
 html[data-theme="christmas"] .game-stage::after {
   content: "";
@@ -573,7 +584,7 @@ html[data-theme="christmas"] .game-stage::after {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 26' preserveAspectRatio='none'%3E%3Cpath d='M0,14 C0,4 8,0 20,0 L180,0 C192,0 200,4 200,14 C194,20 184,19 174,11 C156,2 134,3 116,11 C98,18 76,17 58,9 C40,2 18,4 0,14 Z' fill='%23ffffff'/%3E%3C/svg%3E");
   background-size: 100% 100%;
   background-repeat: no-repeat;
-  filter: drop-shadow(0 2px 0 #e2e8f0);
+  filter: drop-shadow(0 2px 0 #cbd5e1);
 }
 
 html[data-theme="christmas"] .game-stage::after {
@@ -597,18 +608,6 @@ html[data-theme="christmas"] .game-stage::after {
   min-height: 0;
   display: flex;
   flex-direction: column;
-}
-
-.cj-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 1rem 1.15rem 0.85rem;
-  background: var(--modal-accent, var(--bg-canvas));
-  color: var(--frame-white);
-  border-bottom: 3px solid oklch(100% 0 0 / 0.25);
-  transition: background-color 220ms ease;
 }
 
 .cj-modal.has-folder-tabs .cj-modal-header {
@@ -763,7 +762,8 @@ html[data-theme="christmas"] .game-stage::after {
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 2px 3px 4px;
+  scrollbar-gutter: stable;
+  padding: 2px 6px 4px 2px;
 }
 
 .cj-empty {
@@ -949,6 +949,10 @@ html[data-theme="christmas"] .game-stage::after {
 .cj-btn:active {
   transform: translateY(3px);
   box-shadow: 0 1px 0 var(--border-strong);
+}
+
+.cj-btn--gold:active {
+  box-shadow: 0 1px 0 var(--friv-gold-ledge);
 }
 
 @media (prefers-reduced-motion: reduce) {
