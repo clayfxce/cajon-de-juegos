@@ -10,8 +10,8 @@ const SIZE = mode === '4x4' ? 4 : 3;
 const TOTAL = SIZE * SIZE;
 const SOLVED = Array.from({ length: TOTAL }, (_, idx) => (idx + 1) % TOTAL);
 
-modeBadge.textContent = mode === '4x4' ? 'Difícil 4x4' : 'Fácil 3x3';
-modeBadge.dataset.tier = mode === '4x4' ? 'hard' : 'easy';
+modeBadge.textContent = mode === '4x4' ? 'Normal 4x4' : 'Fácil 3x3';
+modeBadge.dataset.tier = mode === '4x4' ? 'normal' : 'easy';
 if (SIZE === 4) boardEl.classList.add('board--4x4');
 
 let tiles = [];

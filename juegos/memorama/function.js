@@ -8,13 +8,15 @@ const resetBtn = document.getElementById('reset');
 const modeBadge = document.getElementById('modeBadge');
 const gameScoreBtn = document.getElementById('gameScoreBtn');
 
-const mode = S.getQueryParam('mode') === 'hard' ? 'hard' : 'normal';
-const PAIRS_COUNT = mode === 'hard' ? 10 : 8;
+const rawMode = S.getQueryParam('mode');
+const is4x5 = rawMode === 'normal' || rawMode === 'hard';
+const mode = is4x5 ? 'normal' : 'easy';
+const PAIRS_COUNT = is4x5 ? 10 : 8;
 const ICONS = ALL_ICONS.slice(0, PAIRS_COUNT);
 
-modeBadge.textContent = mode === 'hard' ? 'Difícil 4x5' : 'Normal 4x4';
-modeBadge.dataset.tier = mode === 'hard' ? 'hard' : 'normal';
-if (mode === 'hard') gridEl.classList.add('grid--hard');
+modeBadge.textContent = is4x5 ? 'Normal 4x5' : 'Fácil 4x4';
+modeBadge.dataset.tier = is4x5 ? 'normal' : 'easy';
+if (is4x5) gridEl.classList.add('grid--hard');
 
 let flipped = [];
 let matchedCount = 0;
@@ -62,7 +64,7 @@ function init() {
 
 async function finishGame() {
   const elapsedSec = startTime ? Math.round((Date.now() - startTime) / 1000) : 0;
-  const base = mode === 'hard' ? 1500 : 1000;
+  const base = is4x5 ? 1500 : 1000;
   const extraMoves = Math.max(0, moves - PAIRS_COUNT);
   const points = Math.max(100, base - elapsedSec * 5 - extraMoves * 20);
 

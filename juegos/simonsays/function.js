@@ -12,13 +12,15 @@ const stageEl = document.getElementById('stage');
 const modeBadge = document.getElementById('modeBadge');
 const gameScoreBtn = document.getElementById('gameScoreBtn');
 
-const mode = S.getQueryParam('mode') === 'fast' ? 'fast' : 'normal';
-const LIGHT_MS = mode === 'fast' ? 220 : 400;
-const GAP_MS = mode === 'fast' ? 90 : 150;
-const MULTIPLIER = mode === 'fast' ? 1.5 : 1;
+const rawMode = S.getQueryParam('mode');
+const isNormalMode = rawMode === 'normal' || rawMode === 'fast';
+const mode = isNormalMode ? 'normal' : 'easy';
+const LIGHT_MS = isNormalMode ? 220 : 400;
+const GAP_MS = isNormalMode ? 90 : 150;
+const MULTIPLIER = isNormalMode ? 1.5 : 1;
 
-modeBadge.textContent = mode === 'fast' ? 'Rápido x1.5' : 'Normal';
-modeBadge.dataset.tier = mode === 'fast' ? 'hard' : 'normal';
+modeBadge.textContent = isNormalMode ? 'Normal x1.5' : 'Fácil';
+modeBadge.dataset.tier = isNormalMode ? 'normal' : 'easy';
 
 let sequence = [];
 let userStep = 0;
@@ -39,7 +41,7 @@ async function playSequence() {
   const myRun = runId;
   accepting = false;
   statusEl.textContent = 'Observa la secuencia...';
-  await new Promise((r) => setTimeout(r, mode === 'fast' ? 320 : 500));
+  await new Promise((r) => setTimeout(r, isNormalMode ? 320 : 500));
   if (myRun !== runId) return;
 
   for (const step of sequence) {
@@ -105,7 +107,7 @@ async function handlePad(i) {
     const myRun = runId;
     setTimeout(() => {
       if (myRun === runId) nextRound();
-    }, mode === 'fast' ? 600 : 850);
+    }, isNormalMode ? 600 : 850);
   }
 }
 
