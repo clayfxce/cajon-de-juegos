@@ -659,16 +659,24 @@ button.start:active {
   color: var(--frame-white);
 }
 
-/* Scoreboard list con ancho fijo y scroll solo en la lista */
+/* Scoreboard list con ancho y alto fijos que nunca cambian */
 .cj-score-list {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  min-height: 230px;
-  max-height: 270px;
+  height: 260px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding: 2px 3px 4px;
+}
+
+.cj-empty {
+  margin: auto;
+  text-align: center;
+  padding: 1rem 0.75rem;
+  color: var(--ink-secondary);
+  font-size: 0.92rem;
+  font-weight: 600;
 }
 
 .cj-score-row {

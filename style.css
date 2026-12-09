@@ -662,14 +662,14 @@ body.home-page::before {
 .version-pill {
   display: inline-flex;
   align-items: center;
-  padding: 0.18rem 0.58rem;
+  padding: 0.16rem 0.52rem;
   border-radius: var(--radius-pill);
-  background: var(--accent-primary-soft);
-  border: 1.5px solid var(--accent-primary);
-  color: var(--accent-primary);
+  background: oklch(93% 0.006 260);
+  border: 1.5px solid oklch(84% 0.008 260);
+  color: oklch(50% 0.012 260);
   font-family: var(--font-display);
-  font-size: 0.76rem;
-  font-weight: 900;
+  font-size: 0.74rem;
+  font-weight: 800;
 }
 
 /* Modal Compartir + QR */
