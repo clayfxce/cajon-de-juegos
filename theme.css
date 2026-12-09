@@ -528,53 +528,42 @@ button.start:active {
   gap: 4px;
   padding: 0 0.65rem;
   background: var(--modal-accent, var(--bg-canvas));
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
   transition: background-color 220ms ease;
 }
 
-.cj-folder-tabs::-webkit-scrollbar {
-  display: none;
-}
-
 .cj-folder-tab {
-  flex: 1 0 auto;
-  min-width: 56px;
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 0.45rem 0.2rem 0.42rem;
+  padding: 0.55rem 0;
   border: none;
   border-radius: 12px 12px 0 0;
   background: oklch(100% 0 0 / 0.16);
   color: oklch(97% 0.02 300);
-  font-family: var(--font-display);
-  font-size: clamp(0.64rem, 2.3vw, 0.76rem);
-  font-weight: 800;
+  font-size: 1rem;
   cursor: pointer;
   transform: translateY(3px);
   transition: background-color 180ms ease, color 180ms ease, transform 220ms var(--ease-bounce);
-}
-
-.cj-folder-tab i {
-  font-size: 0.9rem;
-}
-
-.cj-folder-tab span {
-  width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-align: center;
 }
 
 .cj-folder-tab.is-active {
   background: var(--bg-surface);
   color: var(--ink-primary);
   transform: translateY(0);
+}
+
+.cj-sb-game-heading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-bottom: 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 900;
+  color: var(--ink-primary);
 }
 
 @keyframes cjTabPanelIn {

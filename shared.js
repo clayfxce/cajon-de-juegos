@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = 'v2.4.0';
+  const APP_VERSION = 'v2.4.1';
   const PROFILE_KEY = 'cajon_profile_v1';
   const SCORES_KEY = 'cajon_scores_v1';
 
@@ -324,15 +324,16 @@
         : '<i class="fa-solid fa-trophy"></i> Ranking',
       accentColor: gameMeta.color,
       bodyHtml: `
-        <div class="cj-tabs" id="cj-sb-scope">
-          <button type="button" class="cj-tab ${activeTab === 'global' ? 'is-active' : ''}" data-scope="global">
-            <i class="fa-solid fa-globe"></i> Global
-          </button>
-          <button type="button" class="cj-tab ${activeTab === 'personal' ? 'is-active' : ''}" data-scope="personal">
-            <i class="fa-solid fa-user"></i> Personal
-          </button>
-        </div>
         <div class="cj-sb-panel" id="cj-sb-panel">
+          ${!singleGame ? `<div class="cj-sb-game-heading" id="cj-sb-game-heading"></div>` : ''}
+          <div class="cj-tabs" id="cj-sb-scope">
+            <button type="button" class="cj-tab ${activeTab === 'global' ? 'is-active' : ''}" data-scope="global">
+              <i class="fa-solid fa-globe"></i> Global
+            </button>
+            <button type="button" class="cj-tab ${activeTab === 'personal' ? 'is-active' : ''}" data-scope="personal">
+              <i class="fa-solid fa-user"></i> Personal
+            </button>
+          </div>
           <div class="cj-score-list" id="cj-sb-list"></div>
         </div>
       `
@@ -348,9 +349,8 @@
       folderBar.innerHTML = Object.values(GAMES)
         .map(
           (g) => `
-            <button type="button" class="cj-folder-tab ${g.id === activeGame ? 'is-active' : ''}" data-game="${g.id}" aria-label="${escapeHtml(g.name)}">
+            <button type="button" class="cj-folder-tab ${g.id === activeGame ? 'is-active' : ''}" data-game="${g.id}" aria-label="${escapeHtml(g.name)}" title="${escapeHtml(g.name)}">
               <i class="fa-solid ${g.icon}" aria-hidden="true"></i>
-              <span>${escapeHtml(g.shortName)}</span>
             </button>`
         )
         .join('');
@@ -383,6 +383,12 @@
     async function renderList(animate) {
       const panelEl = bodyEl.querySelector('#cj-sb-panel');
       const listEl = bodyEl.querySelector('#cj-sb-list');
+      const headingEl = bodyEl.querySelector('#cj-sb-game-heading');
+      const currentMeta = GAMES[activeGame];
+
+      if (headingEl && currentMeta) {
+        headingEl.innerHTML = `<i class="fa-solid ${currentMeta.icon}" style="color:${currentMeta.color}"></i> ${escapeHtml(currentMeta.name)}`;
+      }
 
       if (animate) {
         panelEl.classList.remove('is-animating');
