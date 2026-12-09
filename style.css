@@ -190,16 +190,6 @@ html[data-theme="christmas"] body.home-page::before {
   padding-inline: clamp(1rem, 4vw, 2rem);
 }
 
-@media (min-width: 781px) {
-  .cuerpo {
-    margin: clamp(0.85rem, 3.5dvh, 2.25rem) auto auto;
-  }
-
-  #cajon-titulo {
-    max-width: 24ch;
-  }
-}
-
 .hero {
   margin-bottom: clamp(0.85rem, 2.2dvh, 1.45rem);
 }
@@ -212,9 +202,15 @@ html[data-theme="christmas"] body.home-page::before {
   line-height: 1.04;
   letter-spacing: -0.025em;
   text-shadow: 0 4px 0 var(--shadow-purple);
-  max-width: 15ch;
+  max-width: 24ch;
   margin: 0 0 0.35rem;
   cursor: pointer;
+}
+
+@media (max-width: 780px) {
+  #cajon-titulo {
+    max-width: 15ch;
+  }
 }
 
 #cajon-descripcion {
