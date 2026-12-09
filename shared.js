@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = 'v2.4.2';
+  const APP_VERSION = 'v2.4.3';
   const PROFILE_KEY = 'cajon_profile_v1';
   const SCORES_KEY = 'cajon_scores_v1';
 
@@ -250,7 +250,7 @@
     const closeBtn = backdrop.querySelector('.cj-modal-close');
     const existingTabs = modal.querySelector('.cj-folder-tabs');
     if (existingTabs) existingTabs.remove();
-    modal.classList.remove('has-folder-tabs');
+    modal.classList.remove('has-folder-tabs', 'is-scoreboard');
 
     backdrop.dataset.lockClose = lockClose ? 'true' : 'false';
     closeBtn.style.display = lockClose ? 'none' : 'inline-flex';
@@ -341,6 +341,7 @@
 
     const backdrop = document.getElementById('cj-shared-modal-backdrop');
     const modal = backdrop.querySelector('.cj-modal');
+    modal.classList.add('is-scoreboard');
 
     if (!singleGame) {
       modal.classList.add('has-folder-tabs');
