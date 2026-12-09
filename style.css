@@ -290,11 +290,11 @@ body.home-page::before {
 }
 
 .carta--memorama {
-  --card-accent: #16a34a;
-  --card-bg: linear-gradient(160deg, #15803d 0%, #0f5132 100%);
-  --card-title-color: #fef08a;
-  --card-bar-color: #fde047;
-  --card-bottom-lip: rgba(0, 0, 0, 0.25);
+  --card-accent: #db2777;
+  --card-bg: linear-gradient(160deg, #be185d 0%, #831843 100%);
+  --card-title-color: #fbcfe8;
+  --card-bar-color: #f472b6;
+  --card-bottom-lip: rgba(244, 114, 182, 0.35);
 }
 
 .carta--puzzle {
@@ -612,21 +612,64 @@ body.home-page::before {
 
 .gm-mode-btn {
   flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
   padding: 0.55rem 0.75rem;
   border-radius: var(--radius-sm);
   border: 2.5px solid var(--border-subtle);
   background: oklch(96% 0.01 300);
   color: var(--ink-secondary);
   font-family: var(--font-display);
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   font-weight: 800;
   cursor: pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast),
+    background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.gm-mode-btn[data-tier="easy"]   { --tier-bg: #dcfce7; --tier-fg: #15803d; --tier-bd: #22c55e; }
+.gm-mode-btn[data-tier="normal"] { --tier-bg: #dbeafe; --tier-fg: #1d4ed8; --tier-bd: #3b82f6; }
+.gm-mode-btn[data-tier="hard"]   { --tier-bg: #ffedd5; --tier-fg: #c2410c; --tier-bd: #f97316; }
+.gm-mode-btn[data-tier="bot"]    { --tier-bg: #ede9fe; --tier-fg: #6d28d9; --tier-bd: #8b5cf6; }
+.gm-mode-btn[data-tier="friend"] { --tier-bg: #cffafe; --tier-fg: #0e7490; --tier-bd: #06b6d4; }
+
+.gm-mode-btn:not(.is-selected) {
+  color: var(--tier-fg, var(--ink-secondary));
+  border-color: color-mix(in srgb, var(--tier-bd, #cbd5e1) 45%, white);
 }
 
 .gm-mode-btn.is-selected {
+  background: var(--tier-bg, var(--accent-primary-soft));
+  border-color: var(--tier-bd, var(--accent-primary));
+  color: var(--tier-fg, var(--accent-primary));
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--tier-bd, #2563eb) 45%, transparent);
+}
+
+.credits-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.credits-top-row .credits-heading {
+  margin: 0;
+}
+
+.version-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.58rem;
+  border-radius: var(--radius-pill);
   background: var(--accent-primary-soft);
-  border-color: var(--accent-primary);
+  border: 1.5px solid var(--accent-primary);
   color: var(--accent-primary);
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 900;
 }
 
 /* Modal Compartir + QR */

@@ -6,7 +6,10 @@ const modeBadge = document.getElementById('modeBadge');
 const gameScoreBtn = document.getElementById('gameScoreBtn');
 
 const mode = S.getQueryParam('mode') === 'friend' ? 'friend' : 'bot';
-modeBadge.textContent = mode === 'bot' ? 'vs Bot' : 'vs Amigo';
+modeBadge.innerHTML = mode === 'bot'
+  ? '<i class="fa-solid fa-robot"></i> vs Bot'
+  : '<i class="fa-solid fa-user-group"></i> vs Amigo';
+modeBadge.dataset.tier = mode === 'bot' ? 'bot' : 'friend';
 
 let board = ['', '', '', '', '', '', '', '', ''];
 let currentPlayer = 'X';

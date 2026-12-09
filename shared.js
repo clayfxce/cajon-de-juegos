@@ -1,13 +1,14 @@
 (function (global) {
   'use strict';
 
+  const APP_VERSION = 'v2.4.0';
   const PROFILE_KEY = 'cajon_profile_v1';
   const SCORES_KEY = 'cajon_scores_v1';
 
   const GAMES = {
     tictactoe: { id: 'tictactoe', name: 'Tic Tac Toe', shortName: 'Tic Tac', icon: 'fa-hashtag', color: '#2563eb' },
     simonsays: { id: 'simonsays', name: 'Simón dice', shortName: 'Simón', icon: 'fa-circle-dot', color: '#ef4444' },
-    memorama: { id: 'memorama', name: 'Memorama', shortName: 'Memo', icon: 'fa-clone', color: '#16a34a' },
+    memorama: { id: 'memorama', name: 'Memorama', shortName: 'Memo', icon: 'fa-clone', color: '#db2777' },
     puzzle: { id: 'puzzle', name: 'Puzzle', shortName: 'Puzzle', icon: 'fa-puzzle-piece', color: '#d97706' },
     wordle: { id: 'wordle', name: 'Wordle', shortName: 'Wordle', icon: 'fa-font', color: '#0891b2' },
     snake: { id: 'snake', name: 'Snake', shortName: 'Snake', icon: 'fa-worm', color: '#15803d' },
@@ -429,9 +430,11 @@
         listEl.innerHTML = scores
           .map((row, idx) => {
             const isMe = row.userId === profile.userId;
+            const isFirst = idx === 0;
+            const rankLabel = isFirst ? '<i class="fa-solid fa-crown"></i>' : `#${idx + 1}`;
             return `
-              <div class="cj-score-row ${isMe ? 'is-me' : ''}">
-                <span class="cj-score-rank">#${idx + 1}</span>
+              <div class="cj-score-row ${isFirst ? 'is-first' : ''} ${isMe ? 'is-me' : ''}">
+                <span class="cj-score-rank">${rankLabel}</span>
                 <span class="cj-avatar-badge" style="background:${escapeHtml(row.color || '#3b82f6')}">
                   <i class="fa-solid ${escapeHtml(row.avatar || 'fa-gamepad')}"></i>
                 </span>
@@ -497,6 +500,7 @@
   });
 
   global.CajonShared = {
+    APP_VERSION,
     GAMES,
     AVATAR_ICONS,
     AVATAR_COLORS,

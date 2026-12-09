@@ -16,7 +16,7 @@
       <i class="fa-solid fa-chevron-left"></i>
     </a>
     <div class="game-topbar-right">
-      <span class="mode-pill" id="modeBadge">Normal 30s</span>
+      <span class="mode-pill" id="modeBadge">Normal</span>
       <button type="button" class="btn-icon" id="gameScoreBtn" aria-label="Scoreboard">
         <i class="fa-solid fa-trophy"></i>
       </button>
@@ -24,7 +24,11 @@
   </div>
 
   <h1>Whac-A-Mole</h1>
-  <p id="status">Tiempo: 30s · Puntos: 0</p>
+  <div class="game-hud">
+    <span class="hud-stat hud-stat--time" id="hudTime"><i class="fa-solid fa-stopwatch"></i> <span id="timeVal">30s</span></span>
+    <span class="hud-stat hud-stat--gold" id="hudScore"><i class="fa-solid fa-star"></i> <span id="scoreVal">0</span></span>
+  </div>
+  <p id="status" hidden>Tiempo: 30s · Puntos: 0</p>
 
   <div class="game-stage" id="stage">
     <div class="mole-grid" id="moleGrid"></div>

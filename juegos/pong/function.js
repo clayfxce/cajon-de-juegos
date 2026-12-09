@@ -2,12 +2,26 @@ const S = window.CajonShared;
 const canvas = document.getElementById('pongCanvas');
 const ctx = canvas.getContext('2d');
 const statusEl = document.getElementById('status');
+const p1ScoreEl = document.getElementById('p1Score');
+const p2ScoreEl = document.getElementById('p2Score');
+const oppIconEl = document.getElementById('oppIcon');
 const resetBtn = document.getElementById('resetBtn');
 const modeBadge = document.getElementById('modeBadge');
 const gameScoreBtn = document.getElementById('gameScoreBtn');
 
-const mode = S.getQueryParam('mode') === 'friend' ? 'friend' : 'bot';
-modeBadge.textContent = mode === 'bot' ? 'vs Bot' : 'vs Amigo';
+const rawMode = S.getQueryParam('mode');
+const mode = ['bot-easy', 'bot-normal', 'bot-hard', 'friend'].includes(rawMode) ? rawMode : 'bot-normal';
+
+const MODE_CFG = {
+  'bot-easy':   { label: 'vs IA Fácil',   tier: 'easy',   botSpeed: 1.9, ballSpeed: 3.4, isFriend: false, winBase: 140 },
+  'bot-normal': { label: 'vs IA Normal',  tier: 'normal', botSpeed: 2.8, ballSpeed: 4.2, isFriend: false, winBase: 200 },
+  'bot-hard':   { label: 'vs IA Difícil', tier: 'hard',   botSpeed: 4.1, ballSpeed: 5.1, isFriend: false, winBase: 300 },
+  'friend':     { label: 'vs Amigo',      tier: 'friend', botSpeed: 0,   ballSpeed: 4.2, isFriend: true,  winBase: 80 }
+}[mode];
+
+modeBadge.innerHTML = `<i class="fa-solid ${MODE_CFG.isFriend ? 'fa-user-group' : 'fa-robot'}"></i> ${S.escapeHtml(MODE_CFG.label)}`;
+modeBadge.dataset.tier = MODE_CFG.tier;
+oppIconEl.className = `fa-solid ${MODE_CFG.isFriend ? 'fa-user-group' : 'fa-robot'}`;
 
 const W = canvas.width;
 const H = canvas.height;
@@ -16,7 +30,6 @@ const PADDLE_H = 14;
 const PADDLE_MARGIN = 18;
 const BALL_R = 9;
 const WIN_GOALS = 5;
-const BOT_SPEED = 2.6;
 
 let topX = (W - PADDLE_W) / 2;
 let botX = (W - PADDLE_W) / 2;
@@ -34,28 +47,26 @@ function clampPaddle(x) {
 }
 
 function updateStatus() {
-  if (mode === 'bot') {
-    statusEl.textContent = `Tú: ${botScore} · Bot: ${topScore} (a ${WIN_GOALS} goles)`;
-  } else {
-    statusEl.textContent = `Abajo: ${botScore} · Arriba: ${topScore} (a ${WIN_GOALS} goles)`;
-  }
+  p1ScoreEl.textContent = String(botScore);
+  p2ScoreEl.textContent = String(topScore);
+  statusEl.textContent = MODE_CFG.isFriend
+    ? `Abajo: ${botScore} · Arriba: ${topScore}`
+    : `Tú: ${botScore} · Bot: ${topScore}`;
 }
 
 function resetBall(towardsBottom = Math.random() < 0.5) {
   ball.x = W / 2;
   ball.y = H / 2;
-  const angle = (Math.random() * 0.7 - 0.35); // suave ángulo inicial
-  const speed = 4.2;
+  const angle = Math.random() * 0.7 - 0.35;
+  const speed = MODE_CFG.ballSpeed;
   ball.vx = Math.sin(angle) * speed;
   ball.vy = (towardsBottom ? 1 : -1) * Math.cos(angle) * speed;
 }
 
 function draw() {
-  // Mesa de air hockey
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(0, 0, W, H);
 
-  // Línea central y círculo central
   ctx.strokeStyle = 'rgba(56, 189, 248, 0.28)';
   ctx.lineWidth = 3;
   ctx.setLineDash([8, 8]);
@@ -69,13 +80,11 @@ function draw() {
   ctx.arc(W / 2, H / 2, 42, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Zonas de portería sutiles
-  ctx.fillStyle = 'rgba(251, 113, 133, 0.14)';
+  ctx.fillStyle = 'rgba(251, 113, 133, 0.16)';
   ctx.fillRect(W * 0.25, 0, W * 0.5, 6);
-  ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+  ctx.fillStyle = 'rgba(56, 189, 248, 0.16)';
   ctx.fillRect(W * 0.25, H - 6, W * 0.5, 6);
 
-  // Barra superior (Bot / Jugador 2)
   ctx.fillStyle = '#fb7185';
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 2.5;
@@ -84,14 +93,12 @@ function draw() {
   ctx.fill();
   ctx.stroke();
 
-  // Barra inferior (Jugador 1)
   ctx.fillStyle = '#38bdf8';
   ctx.beginPath();
   ctx.roundRect(botX, H - PADDLE_MARGIN - PADDLE_H, PADDLE_W, PADDLE_H, 7);
   ctx.fill();
   ctx.stroke();
 
-  // Disco / Pelota
   ctx.fillStyle = '#fde047';
   ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = 2.5;
@@ -108,14 +115,14 @@ async function finishMatch() {
   const playerWon = botScore >= WIN_GOALS;
   let outcome = 'win';
   let title = '';
-  let subtitle = `${botScore} - ${topScore}`;
+  const subtitle = `${botScore} - ${topScore}`;
   let points = 0;
 
-  if (mode === 'bot') {
+  if (!MODE_CFG.isFriend) {
     if (playerWon) {
       outcome = 'win';
       title = '¡Ganaste la partida!';
-      points = 200 + Math.max(0, botScore - topScore) * 20;
+      points = MODE_CFG.winBase + Math.max(0, botScore - topScore) * 20;
     } else {
       outcome = 'lose';
       title = 'Ganó el Bot';
@@ -124,7 +131,7 @@ async function finishMatch() {
   } else {
     outcome = 'win';
     title = playerWon ? '¡Gana jugador de abajo!' : '¡Gana jugador de arriba!';
-    points = 80 + Math.abs(botScore - topScore) * 15;
+    points = MODE_CFG.winBase + Math.abs(botScore - topScore) * 15;
   }
 
   const saved = await S.recordScore('pong', points, { mode });
@@ -144,18 +151,16 @@ async function finishMatch() {
 function update() {
   if (over) return;
 
-  // Controles por teclado
   if (keys['arrowleft']) botX = clampPaddle(botX - 5.5);
   if (keys['arrowright']) botX = clampPaddle(botX + 5.5);
-  if (mode === 'friend') {
+  if (MODE_CFG.isFriend) {
     if (keys['a']) topX = clampPaddle(topX - 5.5);
     if (keys['d']) topX = clampPaddle(topX + 5.5);
   } else {
-    // IA lenta y suave siguiendo el disco
     const target = ball.x - PADDLE_W / 2;
     const diff = target - topX;
     if (Math.abs(diff) > 3) {
-      topX = clampPaddle(topX + Math.sign(diff) * Math.min(BOT_SPEED, Math.abs(diff)));
+      topX = clampPaddle(topX + Math.sign(diff) * Math.min(MODE_CFG.botSpeed, Math.abs(diff)));
     }
   }
 
@@ -164,7 +169,6 @@ function update() {
   ball.x += ball.vx;
   ball.y += ball.vy;
 
-  // Rebote en paredes laterales
   if (ball.x - BALL_R <= 0) {
     ball.x = BALL_R;
     ball.vx = Math.abs(ball.vx);
@@ -173,7 +177,6 @@ function update() {
     ball.vx = -Math.abs(ball.vx);
   }
 
-  // Colisión con barra inferior
   const botTop = H - PADDLE_MARGIN - PADDLE_H;
   if (
     ball.vy > 0 &&
@@ -184,14 +187,13 @@ function update() {
   ) {
     const hit = (ball.x - (botX + PADDLE_W / 2)) / (PADDLE_W / 2);
     const clampedHit = Math.max(-1, Math.min(1, hit));
-    const speed = Math.min(7.2, Math.hypot(ball.vx, ball.vy) * 1.04);
+    const speed = Math.min(7.5, Math.hypot(ball.vx, ball.vy) * 1.04);
     const angle = clampedHit * 1.05;
     ball.vx = Math.sin(angle) * speed;
     ball.vy = -Math.cos(angle) * speed;
     ball.y = botTop - BALL_R;
   }
 
-  // Colisión con barra superior
   const topBottom = PADDLE_MARGIN + PADDLE_H;
   if (
     ball.vy < 0 &&
@@ -202,14 +204,13 @@ function update() {
   ) {
     const hit = (ball.x - (topX + PADDLE_W / 2)) / (PADDLE_W / 2);
     const clampedHit = Math.max(-1, Math.min(1, hit));
-    const speed = Math.min(7.2, Math.hypot(ball.vx, ball.vy) * 1.04);
+    const speed = Math.min(7.5, Math.hypot(ball.vx, ball.vy) * 1.04);
     const angle = clampedHit * 1.05;
     ball.vx = Math.sin(angle) * speed;
     ball.vy = Math.cos(angle) * speed;
     ball.y = topBottom + BALL_R;
   }
 
-  // Goles
   if (ball.y < -BALL_R) {
     botScore++;
     updateStatus();
@@ -245,7 +246,7 @@ function handlePointerAt(clientX, clientY) {
   const rect = canvas.getBoundingClientRect();
   const x = ((clientX - rect.left) / rect.width) * W;
   const y = ((clientY - rect.top) / rect.height) * H;
-  if (mode === 'friend' && y < H / 2) {
+  if (MODE_CFG.isFriend && y < H / 2) {
     topX = clampPaddle(x - PADDLE_W / 2);
   } else {
     botX = clampPaddle(x - PADDLE_W / 2);
@@ -262,7 +263,6 @@ canvas.addEventListener('pointermove', (e) => {
   }
 });
 
-// Multi-touch para mover la barra (o ambas barras en vs Amigo)
 function handleTouches(e) {
   for (let i = 0; i < e.touches.length; i++) {
     handlePointerAt(e.touches[i].clientX, e.touches[i].clientY);

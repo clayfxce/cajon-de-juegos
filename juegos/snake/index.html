@@ -24,7 +24,11 @@
   </div>
 
   <h1>Snake</h1>
-  <p id="status">Puntos: 0 · Desliza o usa la cruceta</p>
+  <div class="game-hud">
+    <span class="hud-stat hud-stat--gold" id="hudScore"><i class="fa-solid fa-star"></i> <span id="scoreVal">0</span></span>
+    <span class="hud-stat" id="hudApples"><i class="fa-solid fa-apple-whole"></i> <span id="applesVal">0</span></span>
+  </div>
+  <p id="status" hidden>Desliza o usa la cruceta</p>
 
   <div class="game-stage" id="stage">
     <canvas id="snakeCanvas" width="320" height="320"></canvas>

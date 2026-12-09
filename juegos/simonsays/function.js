@@ -18,6 +18,7 @@ const GAP_MS = mode === 'fast' ? 90 : 150;
 const MULTIPLIER = mode === 'fast' ? 1.5 : 1;
 
 modeBadge.textContent = mode === 'fast' ? 'Rápido x1.5' : 'Normal';
+modeBadge.dataset.tier = mode === 'fast' ? 'hard' : 'normal';
 
 let sequence = [];
 let userStep = 0;

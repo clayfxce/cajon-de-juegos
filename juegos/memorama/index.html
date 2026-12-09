@@ -24,7 +24,11 @@
   </div>
 
   <h1>Memorama</h1>
-  <p id="status">Encuentra las 8 parejas</p>
+  <div class="game-hud">
+    <span class="hud-stat" id="hudPairs"><i class="fa-solid fa-clone"></i> <span id="pairsVal">0/8</span></span>
+    <span class="hud-stat hud-stat--gold" id="hudMoves"><i class="fa-solid fa-hand-pointer"></i> <span id="movesVal">0</span></span>
+  </div>
+  <p id="status" hidden>Encuentra las 8 parejas</p>
 
   <div class="game-stage">
     <div class="grid" id="grid"></div>

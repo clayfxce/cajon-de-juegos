@@ -2,6 +2,8 @@ const S = window.CajonShared;
 const ALL_ICONS = ['🌲', '🍄', '🐌', '🦋', '🍂', '🌾', '🪶', '🐞', '🐸', '🦊'];
 const gridEl = document.getElementById('grid');
 const statusEl = document.getElementById('status');
+const pairsValEl = document.getElementById('pairsVal');
+const movesValEl = document.getElementById('movesVal');
 const resetBtn = document.getElementById('reset');
 const modeBadge = document.getElementById('modeBadge');
 const gameScoreBtn = document.getElementById('gameScoreBtn');
@@ -11,6 +13,7 @@ const PAIRS_COUNT = mode === 'hard' ? 10 : 8;
 const ICONS = ALL_ICONS.slice(0, PAIRS_COUNT);
 
 modeBadge.textContent = mode === 'hard' ? 'Difícil 4x5' : 'Normal 4x4';
+modeBadge.dataset.tier = mode === 'hard' ? 'hard' : 'normal';
 if (mode === 'hard') gridEl.classList.add('grid--hard');
 
 let flipped = [];
@@ -28,6 +31,11 @@ function shuffled() {
   return deck;
 }
 
+function updateHud() {
+  pairsValEl.textContent = `${matchedCount}/${PAIRS_COUNT}`;
+  movesValEl.textContent = String(moves);
+}
+
 function init() {
   gridEl.innerHTML = '';
   flipped = [];
@@ -35,6 +43,7 @@ function init() {
   moves = 0;
   lock = false;
   startTime = 0;
+  updateHud();
   statusEl.textContent = `Encuentra las ${PAIRS_COUNT} parejas`;
 
   shuffled().forEach((icon) => {
@@ -57,7 +66,7 @@ async function finishGame() {
   const extraMoves = Math.max(0, moves - PAIRS_COUNT);
   const points = Math.max(100, base - elapsedSec * 5 - extraMoves * 20);
 
-  statusEl.textContent = `¡Lo lograste en ${moves} movimientos!`;
+  updateHud();
   const saved = await S.recordScore('memorama', points, { mode });
 
   setTimeout(() => {
@@ -83,6 +92,7 @@ function flip(card) {
   if (flipped.length === 2) {
     lock = true;
     moves++;
+    updateHud();
     const [a, b] = flipped;
     if (a.dataset.icon === b.dataset.icon) {
       a.classList.add('matched');
@@ -90,10 +100,9 @@ function flip(card) {
       flipped = [];
       lock = false;
       matchedCount++;
+      updateHud();
       if (matchedCount === PAIRS_COUNT) {
         finishGame();
-      } else {
-        statusEl.textContent = `Parejas: ${matchedCount}/${PAIRS_COUNT} · Movimientos: ${moves}`;
       }
     } else {
       setTimeout(() => {

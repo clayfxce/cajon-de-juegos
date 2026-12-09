@@ -16,7 +16,7 @@
       <i class="fa-solid fa-chevron-left"></i>
     </a>
     <div class="game-topbar-right">
-      <span class="mode-pill" id="modeBadge">vs Bot</span>
+      <span class="mode-pill" id="modeBadge">vs IA Normal</span>
       <button type="button" class="btn-icon" id="gameScoreBtn" aria-label="Scoreboard">
         <i class="fa-solid fa-trophy"></i>
       </button>
@@ -24,10 +24,14 @@
   </div>
 
   <h1>Air Pong</h1>
-  <p id="status">Tú: 0 · Bot: 0 (a 5 goles)</p>
+  <div class="game-hud">
+    <span class="hud-stat hud-stat--gold" id="hudPlayer"><i class="fa-solid fa-user"></i> <span id="p1Score">0</span></span>
+    <span class="hud-stat" id="hudOpp"><i class="fa-solid fa-robot" id="oppIcon"></i> <span id="p2Score">0</span></span>
+  </div>
+  <p id="status" hidden>Tú: 0 · Bot: 0 (a 5 goles)</p>
 
   <div class="game-stage" id="stage">
-    <canvas id="pongCanvas" width="320" height="420"></canvas>
+    <canvas id="pongCanvas" width="320" height="400"></canvas>
   </div>
 
   <button class="btn-reset" id="resetBtn">Reiniciar</button>
