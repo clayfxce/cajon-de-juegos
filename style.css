@@ -374,14 +374,14 @@ body.home-page::before {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 0.35rem;
+  margin-top: 0.2rem;
   flex: 1;
   min-height: 0;
 }
 
 .cartoon-svg {
-  width: 88px;
-  height: 88px;
+  width: 122px;
+  height: 122px;
   max-width: 100%;
   max-height: 100%;
   display: block;
@@ -446,8 +446,8 @@ body.home-page::before {
   .cartoon-svg {
     width: auto;
     height: 100%;
-    max-width: 94px;
-    max-height: 76px;
+    max-width: 104px;
+    max-height: 92px;
   }
 }
 
