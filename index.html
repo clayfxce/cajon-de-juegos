@@ -405,15 +405,23 @@
           if (!cfg) return;
           let selectedMode = cfg.modes[0].id;
 
-          const modesHtml = cfg.modes
-            .map(
-              (m, i) => `
-              <button type="button" class="gm-mode-btn ${i === 0 ? 'is-selected' : ''}" data-mode="${m.id}" data-tier="${m.tier || 'normal'}">
-                <i class="fa-solid ${m.icon || 'fa-gamepad'}" aria-hidden="true"></i>
-                <span>${S.escapeHtml(m.label)}</span>
-              </button>`
-            )
-            .join('');
+          const nonFriendModes = cfg.modes.filter((m) => m.tier !== 'friend');
+          const friendModes = cfg.modes.filter((m) => m.tier === 'friend');
+
+          const renderModeBtn = (m, isFirst) => `
+            <button type="button" class="gm-mode-btn ${isFirst ? 'is-selected' : ''}" data-mode="${m.id}" data-tier="${m.tier || 'normal'}">
+              <i class="fa-solid ${m.icon || 'fa-gamepad'}" aria-hidden="true"></i>
+              <span>${S.escapeHtml(m.label)}</span>
+            </button>`;
+
+          const modesHtml = `
+            <div class="gm-modes">
+              ${nonFriendModes.map((m, i) => renderModeBtn(m, i === 0)).join('')}
+            </div>
+            ${friendModes.length > 0
+              ? `<div class="gm-modes gm-modes--friend">${friendModes.map((m) => renderModeBtn(m, false)).join('')}</div>`
+              : ''}
+          `;
 
           const gameIcon = S.GAMES[gameId] ? S.GAMES[gameId].icon : 'fa-gamepad';
 
@@ -440,7 +448,7 @@
               </div>
 
               <p class="prof-label">Modo de juego</p>
-              <div class="gm-modes">${modesHtml}</div>
+              <div class="gm-modes-wrap">${modesHtml}</div>
 
               <button type="button" class="cj-btn cj-btn--gold gm-play-btn" id="gmPlayBtn">
                 <i class="fa-solid fa-play"></i> JUGAR
