@@ -40,7 +40,7 @@
     <main class="home-scroll">
         <div class="cuerpo">
             <section class="hero">
-                <h1 id="cajon-titulo">Cajón de juegos en HTML.</h1>
+                <h1 id="cajon-titulo" title="Toca para cambiar entre tema navideño y original">Cajón de juegos en HTML.</h1>
                 <p id="cajon-descripcion">Ocho juegos arcade en HTML, desde nuestro servidor en Debian.</p>
             </section>
 
@@ -557,6 +557,9 @@
           body.querySelector('#creditsShareBtn').addEventListener('click', openShareModal);
         }
 
+        document.getElementById('cajon-titulo').addEventListener('click', () => {
+          S.toggleTheme();
+        });
         document.getElementById('profileBtn').addEventListener('click', () => openProfileModal(false));
         document.getElementById('scoreboardBtn').addEventListener('click', () => {
           S.showScoreboardModal({ initialGame: 'tictactoe', initialTab: 'global' });

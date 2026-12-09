@@ -1,9 +1,38 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = 'v2.5.3';
+  const APP_VERSION = 'v2.6.0';
   const PROFILE_KEY = 'cajon_profile_v1';
   const SCORES_KEY = 'cajon_scores_v1';
+  const THEME_KEY = 'cajon_theme_v1';
+
+  function getTheme() {
+    try {
+      const saved = localStorage.getItem(THEME_KEY);
+      return saved === 'original' ? 'original' : 'christmas';
+    } catch {
+      return 'christmas';
+    }
+  }
+
+  function applyTheme(theme) {
+    const next = theme === 'original' ? 'original' : 'christmas';
+    document.documentElement.setAttribute('data-theme', next);
+    try {
+      localStorage.setItem(THEME_KEY, next);
+    } catch {
+      /* ignore */
+    }
+    return next;
+  }
+
+  function toggleTheme() {
+    const current = getTheme();
+    return applyTheme(current === 'christmas' ? 'original' : 'christmas');
+  }
+
+  // Aplica el tema navideño por defecto inmediatamente al cargar
+  applyTheme(getTheme());
 
   const GAMES = {
     tictactoe: { id: 'tictactoe', name: 'Tic Tac Toe', shortName: 'Tic Tac', icon: 'fa-hashtag', color: '#2563eb' },
@@ -511,6 +540,9 @@
     GAMES,
     AVATAR_ICONS,
     AVATAR_COLORS,
+    getTheme,
+    applyTheme,
+    toggleTheme,
     getProfile,
     saveProfile,
     getLocalScoresData,

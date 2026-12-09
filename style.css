@@ -38,6 +38,21 @@ body.home-page::before {
   }
 }
 
+html[data-theme="christmas"] body.home-page::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round' opacity='0.26'%3E%3Cline x1='18' y1='10' x2='18' y2='26'/%3E%3Cline x1='11' y1='14' x2='25' y2='22'/%3E%3Cline x1='25' y1='14' x2='11' y2='22'/%3E%3C/g%3E%3Cg opacity='0.38'%3E%3Cellipse cx='50' cy='50' rx='5.5' ry='2.6' transform='rotate(-30 50 50)' fill='%234ade80'/%3E%3Cellipse cx='58' cy='50' rx='5.5' ry='2.6' transform='rotate(30 58 50)' fill='%234ade80'/%3E%3Ccircle cx='52.5' cy='54' r='2.3' fill='%23fca5a5'/%3E%3Ccircle cx='56' cy='54' r='2.3' fill='%23fca5a5'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 72px 72px;
+  animation: friv-bg-drift-xmas 6s linear infinite;
+}
+
+@keyframes friv-bg-drift-xmas {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(72px, 72px, 0);
+  }
+}
+
 /* //////////////////////////// */
 /* //// HEADER SUPERIOR FIJO /// */
 .home-topbar {
@@ -59,6 +74,7 @@ body.home-page::before {
 }
 
 .profile-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
@@ -101,6 +117,7 @@ body.home-page::before {
 }
 
 .trophy-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
@@ -125,6 +142,7 @@ body.home-page::before {
 }
 
 .more-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -189,6 +207,7 @@ body.home-page::before {
   text-shadow: 0 4px 0 var(--shadow-purple);
   max-width: 15ch;
   margin: 0 0 0.35rem;
+  cursor: pointer;
 }
 
 #cajon-descripcion {
@@ -342,6 +361,25 @@ body.home-page::before {
   --card-bottom-lip: rgba(56, 189, 248, 0.36);
 }
 
+/* Nieve encima de cards y botones superiores en modo navideño */
+html[data-theme="christmas"] .carta::after,
+html[data-theme="christmas"] .home-topbar .profile-pill::after,
+html[data-theme="christmas"] .home-topbar .trophy-btn::after,
+html[data-theme="christmas"] .home-topbar .more-btn::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 10px;
+  right: 10px;
+  height: 14px;
+  z-index: 3;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 14'%3E%3Cpath d='M0,6 C5,1 11,1 15,6 C19,11 23,11 27,5 C31,0 37,0 41,6 C44,10 46,9 48,6 L48,2 C24,-1 12,-1 0,2 Z' fill='%23ffffff'/%3E%3C/svg%3E");
+  background-size: 48px 14px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 2px 0 rgba(147, 197, 253, 0.55));
+}
+
 .carta-head,
 .carta-art {
   pointer-events: none;
@@ -436,7 +474,7 @@ body.home-page::before {
     min-height: 0;
     aspect-ratio: 1.15 / 1;
     padding: 12px;
-    overflow: hidden;
+    overflow: visible;
   }
 
   .carta-art {
@@ -650,7 +688,7 @@ body.home-page::before {
 
 .gm-mode-btn:not(.is-selected) {
   color: var(--tier-fg, var(--ink-secondary));
-  border-color: color-mix(in srgb, var(--tier-bd, #cbd5e1) 45%, white);
+  border-color: transparent;
 }
 
 .gm-mode-btn.is-selected {

@@ -75,6 +75,28 @@
   --focus-ring: 3px solid var(--friv-gold);
 }
 
+/* ==========================================================================
+   Tema Navideño por defecto (se alterna tocando el título principal)
+   ========================================================================== */
+html[data-theme="christmas"] {
+  --bg-canvas: oklch(38% 0.19 22);
+  --bg-canvas-light: oklch(48% 0.20 24);
+  --bg-canvas-dark: oklch(24% 0.14 20);
+  --bg-stage: oklch(27% 0.15 22);
+  --shadow-purple: oklch(17% 0.10 20);
+  --ink-muted-on-purple: oklch(95% 0.02 25);
+}
+
+html[data-theme="christmas"],
+html[data-theme="christmas"] body::before {
+  background-image:
+    radial-gradient(circle at 50% 25%, var(--bg-canvas-light) 0%, transparent 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' opacity='0.22'%3E%3Cline x1='18' y1='10' x2='18' y2='26'/%3E%3Cline x1='11' y1='14' x2='25' y2='22'/%3E%3Cline x1='25' y1='14' x2='11' y2='22'/%3E%3C/g%3E%3Cg opacity='0.34'%3E%3Cellipse cx='50' cy='50' rx='5.5' ry='2.6' transform='rotate(-30 50 50)' fill='%234ade80'/%3E%3Cellipse cx='58' cy='50' rx='5.5' ry='2.6' transform='rotate(30 58 50)' fill='%234ade80'/%3E%3Ccircle cx='52.5' cy='54' r='2.3' fill='%23fca5a5'/%3E%3Ccircle cx='56' cy='54' r='2.3' fill='%23fca5a5'/%3E%3C/g%3E%3C/svg%3E"),
+    linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-dark) 100%);
+  background-size: 100% 100%, 72px 72px, 100% 100%;
+  background-repeat: no-repeat, repeat, no-repeat;
+}
+
 *,
 *::before,
 *::after {
@@ -211,6 +233,7 @@ body.game-page {
 }
 
 .mode-pill {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.38rem;
@@ -233,6 +256,7 @@ body.game-page {
 .mode-pill[data-tier="friend"] { background-color: #0891b2; color: #ffffff; }
 
 .btn-icon {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -258,6 +282,7 @@ body.game-page {
 }
 
 a.back {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -311,6 +336,7 @@ body.game-page > h1 {
 }
 
 .game-stage {
+  position: relative;
   background-color: var(--bg-stage);
   border: 4px solid var(--frame-white);
   border-radius: var(--radius-lg);
@@ -490,6 +516,7 @@ button.start:active {
 }
 
 .cj-modal {
+  position: relative;
   width: min(92vw, 420px);
   max-width: 420px;
   max-height: calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -500,9 +527,42 @@ button.start:active {
   border: 4px solid var(--frame-white);
   border-radius: var(--radius-xl);
   box-shadow: 0 10px 0 var(--shadow-purple);
-  overflow: hidden;
+  overflow: visible;
   transform: translateZ(0);
   animation: cjModalIn 260ms var(--ease-bounce) both;
+}
+
+.cj-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.15rem 0.85rem;
+  background: var(--modal-accent, var(--bg-canvas));
+  color: var(--frame-white);
+  border-radius: 19px 19px 0 0;
+  border-bottom: 3px solid oklch(100% 0 0 / 0.25);
+  transition: background-color 220ms ease;
+}
+
+/* Nieve decorativa encima de contenedores independientes en modo navideño */
+html[data-theme="christmas"] .cj-modal::after,
+html[data-theme="christmas"] .game-stage::after,
+html[data-theme="christmas"] .game-topbar a.back::after,
+html[data-theme="christmas"] .game-topbar .mode-pill::after,
+html[data-theme="christmas"] .game-topbar .btn-icon::after {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 10px;
+  right: 10px;
+  height: 14px;
+  z-index: 3;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 14'%3E%3Cpath d='M0,6 C5,1 11,1 15,6 C19,11 23,11 27,5 C31,0 37,0 41,6 C44,10 46,9 48,6 L48,2 C24,-1 12,-1 0,2 Z' fill='%23ffffff'/%3E%3C/svg%3E");
+  background-size: 48px 14px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 2px 0 rgba(147, 197, 253, 0.55));
 }
 
 .cj-modal.is-scoreboard {
@@ -633,6 +693,7 @@ button.start:active {
   padding: 1rem 1.15rem 1.15rem;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
+  border-radius: 0 0 19px 19px;
 }
 
 /* Avatar badge */
