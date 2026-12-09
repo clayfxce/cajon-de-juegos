@@ -264,12 +264,17 @@ body.home-page::before {
   }
 
   .carta:hover {
-    transform: translate3d(0, -3px, 0);
+    transform: translate3d(0, -6px, 0);
     border-color: var(--friv-gold);
     box-shadow:
-      inset 0 3px 0 oklch(100% 0 0 / 0.9),
-      inset 0 -5px 0 color-mix(in oklch, var(--card-accent) 36%, oklch(92% 0.02 300)),
+      inset 0 2px 0 oklch(100% 0 0 / 0.35),
+      inset 0 -5px 0 var(--card-bottom-lip),
+      0 12px 20px oklch(14% 0.12 302 / 0.45),
       0 8px 0 var(--shadow-purple);
+  }
+
+  .carta:hover .cartoon-svg {
+    transform: scale(1.06);
   }
 }
 
@@ -375,11 +380,12 @@ body.home-page::before {
 }
 
 .cartoon-svg {
-  width: 132px;
+  width: 88px;
+  height: 88px;
   max-width: 100%;
-  max-height: 112px;
-  height: auto;
+  max-height: 100%;
   display: block;
+  transition: transform 220ms var(--ease-bounce);
 }
 
 /* Móvil: 2x4 con scroll suave interno para 8 tarjetas cómodas */
