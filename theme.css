@@ -506,7 +506,7 @@ button.start:active {
 }
 
 .cj-modal.is-scoreboard {
-  height: min(460px, calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  height: min(580px, calc(100dvh - 2rem - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
 }
 
 .cj-modal.is-scoreboard .cj-modal-body {
