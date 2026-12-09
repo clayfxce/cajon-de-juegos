@@ -1,27 +1,118 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = 'v2.6.1';
+  const APP_VERSION = 'v2.6.2';
   const PROFILE_KEY = 'cajon_profile_v1';
   const SCORES_KEY = 'cajon_scores_v1';
   const THEME_KEY = 'cajon_theme_v1';
 
+  let snowCanvas = null;
+  let snowCtx = null;
+  let snowRaf = null;
+  let snowFlakes = [];
+
+  function stopSnow() {
+    if (snowRaf) {
+      cancelAnimationFrame(snowRaf);
+      snowRaf = null;
+    }
+    if (snowCanvas && snowCtx) {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      snowCanvas.style.display = 'none';
+    }
+  }
+
+  function startSnow() {
+    if (!document.body) return;
+    if (!snowCanvas) {
+      snowCanvas = document.createElement('canvas');
+      snowCanvas.id = 'xmasSnowCanvas';
+      snowCanvas.setAttribute('aria-hidden', 'true');
+      snowCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;';
+      document.body.prepend(snowCanvas);
+      snowCtx = snowCanvas.getContext('2d');
+      window.addEventListener('resize', () => {
+        if (snowCanvas && snowCanvas.style.display !== 'none') {
+          snowCanvas.width = window.innerWidth;
+          snowCanvas.height = window.innerHeight;
+        }
+      });
+    }
+
+    snowCanvas.width = window.innerWidth;
+    snowCanvas.height = window.innerHeight;
+    snowCanvas.style.display = 'block';
+
+    const SIZES = [1.1, 1.75, 2.5]; // diámetros ~2.2px, 3.5px, 5px
+    if (snowFlakes.length === 0) {
+      for (let i = 0; i < 46; i++) {
+        snowFlakes.push({
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          r: SIZES[i % 3],
+          alpha: 0.3 + Math.random() * 0.55,
+          vy: 0.35 + Math.random() * 0.55,
+          phase: Math.random() * Math.PI * 2,
+          swayAmp: 0.25 + Math.random() * 0.4,
+          swayFreq: 0.012 + Math.random() * 0.014
+        });
+      }
+    }
+
+    if (snowRaf) cancelAnimationFrame(snowRaf);
+    const tick = () => {
+      if (document.documentElement.getAttribute('data-theme') !== 'christmas') {
+        stopSnow();
+        return;
+      }
+      const w = snowCanvas.width;
+      const h = snowCanvas.height;
+      snowCtx.clearRect(0, 0, w, h);
+
+      for (const f of snowFlakes) {
+        f.phase += f.swayFreq;
+        f.y += f.vy;
+        f.x += Math.sin(f.phase) * f.swayAmp;
+
+        if (f.y > h + 6) {
+          f.y = -6;
+          f.x = Math.random() * w;
+        }
+        if (f.x > w + 6) f.x = -6;
+        else if (f.x < -6) f.x = w + 6;
+
+        snowCtx.globalAlpha = f.alpha;
+        snowCtx.fillStyle = '#ffffff';
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fill();
+      }
+      snowCtx.globalAlpha = 1;
+      snowRaf = requestAnimationFrame(tick);
+    };
+    snowRaf = requestAnimationFrame(tick);
+  }
+
   function getTheme() {
     try {
       const saved = localStorage.getItem(THEME_KEY);
-      return saved === 'original' ? 'original' : 'christmas';
+      return saved === 'christmas' ? 'christmas' : 'original';
     } catch {
-      return 'christmas';
+      return 'original';
     }
   }
 
   function applyTheme(theme) {
-    const next = theme === 'original' ? 'original' : 'christmas';
+    const next = theme === 'christmas' ? 'christmas' : 'original';
     document.documentElement.setAttribute('data-theme', next);
     try {
       localStorage.setItem(THEME_KEY, next);
     } catch {
       /* ignore */
+    }
+    if (document.body) {
+      if (next === 'christmas') startSnow();
+      else stopSnow();
     }
     return next;
   }
@@ -38,7 +129,7 @@
     return next;
   }
 
-  // Aplica el tema navideño por defecto inmediatamente al cargar
+  // Aplica el tema morado por defecto inmediatamente al cargar
   applyTheme(getTheme());
 
   const GAMES = {
@@ -545,8 +636,12 @@
     );
   }
 
-  // Intercepta botones de regreso en pantallas de juego y sincroniza puntajes locales al iniciar
+  // Intercepta botones de regreso en pantallas de juego, inicia nieve si aplica y sincroniza puntajes
   document.addEventListener('DOMContentLoaded', () => {
+    if (getTheme() === 'christmas') {
+      startSnow();
+    }
+
     document.querySelectorAll('a.back').forEach((link) => {
       link.addEventListener('click', (e) => {
         if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

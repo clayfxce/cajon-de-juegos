@@ -76,12 +76,12 @@
 }
 
 /* ==========================================================================
-   Tema Navideño por defecto (se alterna tocando el título principal)
+   Tema Navideño alternativo (se alterna tocando el título principal)
    ========================================================================== */
 html[data-theme="christmas"] {
   --bg-canvas: oklch(38% 0.19 22);
   --bg-canvas-light: oklch(48% 0.20 24);
-  --bg-canvas-dark: oklch(24% 0.14 20);
+  --bg-canvas-dark: oklch(21% 0.14 20);
   --bg-stage: oklch(27% 0.15 22);
   --shadow-purple: oklch(17% 0.10 20);
   --ink-muted-on-purple: oklch(95% 0.02 25);
@@ -89,12 +89,10 @@ html[data-theme="christmas"] {
 
 html[data-theme="christmas"],
 html[data-theme="christmas"] body::before {
-  background-image:
-    radial-gradient(circle at 50% 25%, var(--bg-canvas-light) 0%, transparent 62%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round' opacity='0.22'%3E%3Cline x1='18' y1='10' x2='18' y2='26'/%3E%3Cline x1='11' y1='14' x2='25' y2='22'/%3E%3Cline x1='25' y1='14' x2='11' y2='22'/%3E%3C/g%3E%3Cg opacity='0.34'%3E%3Cellipse cx='50' cy='50' rx='5.5' ry='2.6' transform='rotate(-30 50 50)' fill='%234ade80'/%3E%3Cellipse cx='58' cy='50' rx='5.5' ry='2.6' transform='rotate(30 58 50)' fill='%234ade80'/%3E%3Ccircle cx='52.5' cy='54' r='2.3' fill='%23fca5a5'/%3E%3Ccircle cx='56' cy='54' r='2.3' fill='%23fca5a5'/%3E%3C/g%3E%3C/svg%3E"),
-    linear-gradient(180deg, var(--bg-canvas) 0%, var(--bg-canvas-dark) 100%);
-  background-size: 100% 100%, 72px 72px, 100% 100%;
-  background-repeat: no-repeat, repeat, no-repeat;
+  background-color: var(--bg-canvas-dark);
+  background-image: radial-gradient(circle at 50% 35%, var(--bg-canvas-light) 0%, var(--bg-canvas) 55%, var(--bg-canvas-dark) 100%);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 
 *,
@@ -218,6 +216,16 @@ body.game-page {
   body.game-page {
     padding-top: max(84px, calc(38px + env(safe-area-inset-top)));
   }
+}
+
+body.game-page > * {
+  position: relative;
+  z-index: 1;
+}
+
+body.game-page > #xmasSnowCanvas {
+  position: fixed;
+  z-index: 0;
 }
 
 .game-topbar {
@@ -550,24 +558,21 @@ button.start:active {
   transition: background-color 220ms ease;
 }
 
-/* Nieve decorativa encima de contenedores independientes en modo navideño */
+/* Nieve acumulada cartoon suave sobre modales y tableros en tema navideño */
 html[data-theme="christmas"] .cj-modal::after,
-html[data-theme="christmas"] .game-stage::after,
-html[data-theme="christmas"] .game-topbar a.back::after,
-html[data-theme="christmas"] .game-topbar .mode-pill::after,
-html[data-theme="christmas"] .game-topbar .btn-icon::after {
+html[data-theme="christmas"] .game-stage::after {
   content: "";
   position: absolute;
-  top: -7px;
-  left: 10px;
-  right: 10px;
-  height: 14px;
+  top: -5px;
+  left: 6px;
+  right: 6px;
+  height: 16px;
   z-index: 3;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 14'%3E%3Cpath d='M0,6 C5,1 11,1 15,6 C19,11 23,11 27,5 C31,0 37,0 41,6 C44,10 46,9 48,6 L48,2 C24,-1 12,-1 0,2 Z' fill='%23ffffff'/%3E%3C/svg%3E");
-  background-size: 48px 14px;
-  background-repeat: repeat-x;
-  filter: drop-shadow(0 2px 0 rgba(147, 197, 253, 0.55));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 22' preserveAspectRatio='none'%3E%3Cpath d='M0,6 Q12,0 30,4 Q65,14 100,6 Q135,15 170,5 Q188,0 200,7 L200,3 Q100,-2 0,3 Z' fill='%23ffffff'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  filter: drop-shadow(0 2px 0 #e2e8f0);
 }
 
 .cj-modal.is-scoreboard {
