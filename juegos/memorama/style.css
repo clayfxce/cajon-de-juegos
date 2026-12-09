@@ -16,6 +16,7 @@
   display: grid;
   grid-template-columns: repeat(4, var(--card-size));
   gap: clamp(6px, 1.15dvh, 10px);
+  min-height: calc(var(--card-size) * 4 + clamp(6px, 1.15dvh, 10px) * 3);
 }
 
 .grid.grid--hard {

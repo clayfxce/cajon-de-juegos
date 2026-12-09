@@ -12,6 +12,7 @@ const SOLVED = Array.from({ length: TOTAL }, (_, idx) => (idx + 1) % TOTAL);
 
 modeBadge.textContent = mode === '4x4' ? 'Normal 4x4' : 'Fácil 3x3';
 modeBadge.dataset.tier = mode === '4x4' ? 'normal' : 'easy';
+S.attachModeSwitcher(modeBadge, 'puzzle', mode);
 if (SIZE === 4) boardEl.classList.add('board--4x4');
 
 let tiles = [];
@@ -23,9 +24,16 @@ function render() {
   boardEl.innerHTML = '';
   tiles.forEach((val, i) => {
     const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'tile' + (val === 0 ? ' empty' : '');
     btn.textContent = val === 0 ? '' : val;
-    btn.addEventListener('click', () => tryMove(i));
+    if (val === 0) {
+      btn.disabled = true;
+      btn.tabIndex = -1;
+      btn.setAttribute('aria-hidden', 'true');
+    } else {
+      btn.addEventListener('click', () => tryMove(i));
+    }
     boardEl.appendChild(btn);
   });
 }
@@ -43,6 +51,7 @@ function tryMove(i) {
   if (!startTime) startTime = Date.now();
   moves++;
   [tiles[i], tiles[emptyIndex]] = [tiles[emptyIndex], tiles[i]];
+  S.sfx.play('click');
   render();
   checkWin();
 }

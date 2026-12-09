@@ -2,6 +2,16 @@ const VALID_GAMES = [
   'tictactoe', 'simonsays', 'memorama', 'puzzle', 'wordle',
   'snake', 'whacamole', 'pong'
 ];
+const MAX_SCORE_BY_GAME = {
+  tictactoe: 5000,
+  simonsays: 50000,
+  memorama: 2000,
+  puzzle: 2500,
+  wordle: 10000,
+  snake: 10000,
+  whacamole: 5000,
+  pong: 1000
+};
 const MAX_STORED_PER_GAME = 50;
 const TOP_LIMIT = 10;
 
@@ -68,11 +78,14 @@ export async function onRequestPost(context) {
   const game = body && body.game;
   const userId = sanitizeText(body && body.userId, 64, '');
   const username = sanitizeText(body && body.username, 14, 'Invitado');
-  const avatar = sanitizeText(body && body.avatar, 40, 'fa-gamepad');
-  const color = sanitizeText(body && body.color, 32, '#3b82f6');
+  const rawAvatar = sanitizeText(body && body.avatar, 40, 'fa-gamepad');
+  const avatar = /^fa-[a-z0-9-]+$/.test(rawAvatar) ? rawAvatar : 'fa-gamepad';
+  const rawColor = sanitizeText(body && body.color, 32, '#3b82f6');
+  const color = /^#[0-9a-fA-F]{6}$/.test(rawColor) ? rawColor : '#3b82f6';
   const score = Number(body && body.score);
+  const maxAllowed = MAX_SCORE_BY_GAME[game] || 10000;
 
-  if (!VALID_GAMES.includes(game) || !userId || !Number.isFinite(score) || score < 0) {
+  if (!VALID_GAMES.includes(game) || !userId || !Number.isFinite(score) || score < 0 || score > maxAllowed) {
     return jsonResponse({ ok: false, error: 'Datos incompletos o inválidos' }, 400);
   }
 

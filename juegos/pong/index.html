@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" href="../../src/sackboy.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%230f172a' stroke='%2338bdf8' stroke-width='4'/%3E%3Crect x='20' y='14' width='24' height='6' rx='3' fill='%23ef4444'/%3E%3Crect x='20' y='44' width='24' height='6' rx='3' fill='%2338bdf8'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23facc15'/%3E%3C/svg%3E">
   <title>Air Pong</title>
   <link rel="stylesheet" href="../../src/iconos/css/all.min.css">
   <link rel="stylesheet" href="style.css">
@@ -16,7 +16,7 @@
       <i class="fa-solid fa-chevron-left"></i>
     </a>
     <div class="game-topbar-right">
-      <span class="mode-pill" id="modeBadge">vs IA Normal</span>
+      <span class="mode-pill" id="modeBadge"></span>
       <button type="button" class="btn-icon" id="gameScoreBtn" aria-label="Scoreboard">
         <i class="fa-solid fa-trophy"></i>
       </button>
@@ -31,7 +31,10 @@
   <p id="status" hidden>Tú: 0 · Bot: 0 (a 5 goles)</p>
 
   <div class="game-stage" id="stage">
-    <canvas id="pongCanvas" width="320" height="400"></canvas>
+    <canvas id="pongCanvas" width="320" height="420"></canvas>
+    <div class="game-ready-overlay" id="readyOverlay">
+      <span class="game-ready-pill"><i class="fa-solid fa-play" aria-hidden="true"></i> Desliza o pulsa una tecla</span>
+    </div>
   </div>
 
   <button class="btn-reset" id="resetBtn">Reiniciar</button>

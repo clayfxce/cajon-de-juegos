@@ -277,6 +277,38 @@ body.game-page > .cj-modal-backdrop {
 .mode-pill[data-tier="bot"]    { background-color: #7c3aed; color: #ffffff; }
 .mode-pill[data-tier="friend"] { background-color: #0e7490; color: #ffffff; }
 
+.mode-pill.is-clickable {
+  cursor: pointer;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), filter var(--transition-fast);
+}
+
+.mode-pill.is-clickable:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shadow-purple);
+}
+
+.mode-pill-caret {
+  font-size: 0.68rem;
+  opacity: 0.85;
+  margin-left: 0.1rem;
+}
+
+.mode-pill:empty {
+  visibility: hidden;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .btn-icon {
   position: relative;
   display: inline-flex;
@@ -326,7 +358,8 @@ a.back:active {
 }
 
 @media (hover: hover) {
-  .btn-icon:hover {
+  .btn-icon:hover,
+  .mode-pill.is-clickable:hover {
     transform: translateY(-2px);
   }
 
@@ -368,6 +401,42 @@ body.game-page > h1 {
   box-shadow: var(--ledge-frame), inset 0 3px 10px oklch(15% 0.11 302 / 0.55);
   flex-shrink: 0;
   transform: translateZ(0);
+}
+
+/* Overlay "Listo para empezar" en juegos en tiempo real */
+.game-ready-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  border-radius: calc(var(--radius-lg) - 4px);
+  background: oklch(12% 0.06 260 / 0.58);
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.game-ready-overlay.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.game-ready-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 1.05rem;
+  border-radius: var(--radius-pill);
+  border: 3px solid var(--frame-white);
+  background: linear-gradient(180deg, var(--friv-gold-hover) 0%, var(--friv-gold) 100%);
+  color: var(--friv-gold-ink);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 900;
+  text-align: center;
+  box-shadow: 0 4px 0 var(--shadow-purple);
 }
 
 /* HUD prominente para contadores de puntos y tiempo */
@@ -593,6 +662,10 @@ html[data-theme="christmas"] .game-stage::after {
   filter: drop-shadow(0 2px 0 #cbd5e1);
 }
 
+html[data-theme="christmas"] .game-stage {
+  padding-top: clamp(1.35rem, 2.5dvh, 1.65rem);
+}
+
 html[data-theme="christmas"] .game-stage::after {
   border-radius: 16px 16px 0 0;
 }
@@ -754,9 +827,44 @@ html[data-theme="christmas"] .game-stage::after {
 }
 
 .cj-tab.is-active {
-  background: var(--accent-primary);
-  border-color: var(--accent-primary);
+  background: var(--modal-accent, var(--accent-primary));
+  border-color: var(--modal-accent, var(--accent-primary));
   color: var(--frame-white);
+}
+
+/* Selector rápido de modo dentro del juego */
+.cj-mode-switch-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.cj-mode-switch-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.72rem 0.95rem;
+  border-radius: var(--radius-md);
+  border: 2.5px solid var(--border-subtle);
+  background: oklch(96.5% 0.01 300);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform var(--transition-fast), border-color var(--transition-fast);
+}
+
+.cj-mode-switch-btn.is-current {
+  border-color: var(--modal-accent, var(--accent-primary));
+  background: color-mix(in srgb, var(--modal-accent, #2563eb) 12%, white);
+  color: var(--ink-primary);
+}
+
+.cj-mode-switch-btn:active {
+  transform: translateY(2px);
 }
 
 /* Scoreboard list con ancho y alto fijos que nunca cambian */

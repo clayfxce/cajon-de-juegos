@@ -6,15 +6,35 @@ const modeBadge = document.getElementById('modeBadge');
 const gameScoreBtn = document.getElementById('gameScoreBtn');
 
 const mode = S.getQueryParam('mode') === 'friend' ? 'friend' : 'bot';
+const TTT_STREAK_KEY = 'cajon_ttt_streak';
+
+function getBotStreak() {
+  try {
+    return Math.max(0, Number(localStorage.getItem(TTT_STREAK_KEY)) || 0);
+  } catch {
+    return 0;
+  }
+}
+
+function setBotStreak(val) {
+  try {
+    localStorage.setItem(TTT_STREAK_KEY, String(Math.max(0, val)));
+  } catch {
+    /* ignore */
+  }
+}
+
 modeBadge.innerHTML = mode === 'bot'
   ? '<i class="fa-solid fa-robot"></i> vs Bot'
   : '<i class="fa-solid fa-user-group"></i> vs Amigo';
 modeBadge.dataset.tier = mode === 'bot' ? 'bot' : 'friend';
+S.attachModeSwitcher(modeBadge, 'tictactoe', mode);
 
 let board = ['', '', '', '', '', '', '', '', ''];
 let currentPlayer = 'X';
 let isGameActive = true;
 let botThinking = false;
+let botTimer = null;
 
 const winningConditions = [
   [0, 1, 2], [3, 4, 5], [6, 7, 8],
@@ -82,9 +102,12 @@ function placeMark(index, player) {
   cell.textContent = player;
   cell.setAttribute('aria-label', `Casilla ${index + 1}, ${player}`);
   cell.classList.add(player.toLowerCase(), 'pop');
+  S.sfx.play('pop');
 }
 
 async function finishRound(result) {
+  clearTimeout(botTimer);
+  botTimer = null;
   isGameActive = false;
   botThinking = false;
 
@@ -96,11 +119,22 @@ async function finishRound(result) {
   if (result === 'X') {
     outcome = 'win';
     title = mode === 'bot' ? '¡Ganaste!' : '¡Jugador X gana!';
-    subtitle = mode === 'bot' ? 'Venciste a la IA.' : 'Victoria en partida local.';
-    points = mode === 'bot' ? 150 : 50;
+    if (mode === 'bot') {
+      const nextStreak = getBotStreak() + 1;
+      setBotStreak(nextStreak);
+      const streakBonus = (nextStreak - 1) * 30;
+      points = 150 + streakBonus;
+      subtitle = streakBonus > 0
+        ? `Venciste a la IA · Racha x${nextStreak} (+${streakBonus} pts)`
+        : 'Venciste a la IA.';
+    } else {
+      subtitle = 'Victoria en partida local.';
+      points = 50;
+    }
     statusText.textContent = title;
   } else if (result === 'O') {
     if (mode === 'bot') {
+      setBotStreak(0);
       outcome = 'lose';
       title = 'Ganó el Bot';
       subtitle = 'Inténtalo de nuevo, ya casi lo tienes.';
@@ -145,8 +179,10 @@ function handleCellClick(e) {
   if (mode === 'bot' && currentPlayer === 'O') {
     botThinking = true;
     statusText.textContent = 'Turno del Bot...';
-    setTimeout(() => {
-      if (!isGameActive) return;
+    clearTimeout(botTimer);
+    botTimer = setTimeout(() => {
+      botTimer = null;
+      if (!isGameActive || !botThinking) return;
       const move = pickBotMove();
       if (move >= 0) placeMark(move, 'O');
       botThinking = false;
@@ -164,6 +200,8 @@ function handleCellClick(e) {
 }
 
 function resetGame() {
+  clearTimeout(botTimer);
+  botTimer = null;
   board = ['', '', '', '', '', '', '', '', ''];
   isGameActive = true;
   botThinking = false;

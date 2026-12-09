@@ -6,6 +6,7 @@ const p1ScoreEl = document.getElementById('p1Score');
 const p2ScoreEl = document.getElementById('p2Score');
 const oppIconEl = document.getElementById('oppIcon');
 const resetBtn = document.getElementById('resetBtn');
+const readyOverlay = document.getElementById('readyOverlay');
 const modeBadge = document.getElementById('modeBadge');
 const gameScoreBtn = document.getElementById('gameScoreBtn');
 
@@ -13,14 +14,15 @@ const rawMode = S.getQueryParam('mode');
 const mode = ['bot-easy', 'bot-normal', 'bot-hard', 'friend'].includes(rawMode) ? rawMode : 'bot-normal';
 
 const MODE_CFG = {
-  'bot-easy':   { label: 'vs IA Fácil',   tier: 'easy',   botSpeed: 1.9, ballSpeed: 3.4, isFriend: false, winBase: 140 },
-  'bot-normal': { label: 'vs IA Normal',  tier: 'normal', botSpeed: 2.8, ballSpeed: 4.2, isFriend: false, winBase: 200 },
-  'bot-hard':   { label: 'vs IA Difícil', tier: 'hard',   botSpeed: 4.1, ballSpeed: 5.1, isFriend: false, winBase: 300 },
-  'friend':     { label: 'vs Amigo',      tier: 'friend', botSpeed: 0,   ballSpeed: 4.2, isFriend: true,  winBase: 80 }
+  'bot-easy':   { label: 'IA Fácil',   tier: 'easy',   botSpeed: 1.9, ballSpeed: 3.4, isFriend: false, winBase: 140 },
+  'bot-normal': { label: 'IA Normal',  tier: 'normal', botSpeed: 2.8, ballSpeed: 4.2, isFriend: false, winBase: 200 },
+  'bot-hard':   { label: 'IA Difícil', tier: 'hard',   botSpeed: 4.1, ballSpeed: 5.1, isFriend: false, winBase: 300 },
+  'friend':     { label: 'vs Amigo',   tier: 'friend', botSpeed: 0,   ballSpeed: 4.2, isFriend: true,  winBase: 80 }
 }[mode];
 
 modeBadge.innerHTML = `<i class="fa-solid ${MODE_CFG.isFriend ? 'fa-user-group' : 'fa-robot'}"></i> ${S.escapeHtml(MODE_CFG.label)}`;
 modeBadge.dataset.tier = MODE_CFG.tier;
+S.attachModeSwitcher(modeBadge, 'pong', mode);
 oppIconEl.className = `fa-solid ${MODE_CFG.isFriend ? 'fa-user-group' : 'fa-robot'}`;
 
 const W = canvas.width;
@@ -36,9 +38,13 @@ let botX = (W - PADDLE_W) / 2;
 let topScore = 0;
 let botScore = 0;
 let ball = { x: W / 2, y: H / 2, vx: 0, vy: 0 };
+let started = false;
 let paused = false;
+let pausedBySystem = false;
 let over = false;
 let rafId = null;
+let goalPauseTimer = null;
+let lastFrameTime = 0;
 
 const keys = {};
 
@@ -110,6 +116,7 @@ function draw() {
 
 async function finishMatch() {
   over = true;
+  clearTimeout(goalPauseTimer);
   cancelAnimationFrame(rafId);
 
   const playerWon = botScore >= WIN_GOALS;
@@ -148,33 +155,42 @@ async function finishMatch() {
   }, 260);
 }
 
-function update() {
-  if (over) return;
+function beginPlay() {
+  if (started || over) return;
+  started = true;
+  if (readyOverlay) readyOverlay.classList.add('is-hidden');
+  lastFrameTime = 0;
+}
 
-  if (keys['arrowleft']) botX = clampPaddle(botX - 5.5);
-  if (keys['arrowright']) botX = clampPaddle(botX + 5.5);
+function update(dt) {
+  if (over || pausedBySystem) return;
+
+  if (keys['arrowleft']) botX = clampPaddle(botX - 5.5 * dt);
+  if (keys['arrowright']) botX = clampPaddle(botX + 5.5 * dt);
   if (MODE_CFG.isFriend) {
-    if (keys['a']) topX = clampPaddle(topX - 5.5);
-    if (keys['d']) topX = clampPaddle(topX + 5.5);
-  } else {
+    if (keys['a']) topX = clampPaddle(topX - 5.5 * dt);
+    if (keys['d']) topX = clampPaddle(topX + 5.5 * dt);
+  } else if (started) {
     const target = ball.x - PADDLE_W / 2;
     const diff = target - topX;
     if (Math.abs(diff) > 3) {
-      topX = clampPaddle(topX + Math.sign(diff) * Math.min(MODE_CFG.botSpeed, Math.abs(diff)));
+      topX = clampPaddle(topX + Math.sign(diff) * Math.min(MODE_CFG.botSpeed * dt, Math.abs(diff)));
     }
   }
 
-  if (paused) return;
+  if (!started || paused) return;
 
-  ball.x += ball.vx;
-  ball.y += ball.vy;
+  ball.x += ball.vx * dt;
+  ball.y += ball.vy * dt;
 
   if (ball.x - BALL_R <= 0) {
     ball.x = BALL_R;
     ball.vx = Math.abs(ball.vx);
+    S.sfx.play('bounce');
   } else if (ball.x + BALL_R >= W) {
     ball.x = W - BALL_R;
     ball.vx = -Math.abs(ball.vx);
+    S.sfx.play('bounce');
   }
 
   const botTop = H - PADDLE_MARGIN - PADDLE_H;
@@ -192,6 +208,7 @@ function update() {
     ball.vx = Math.sin(angle) * speed;
     ball.vy = -Math.cos(angle) * speed;
     ball.y = botTop - BALL_R;
+    S.sfx.play('bounce');
   }
 
   const topBottom = PADDLE_MARGIN + PADDLE_H;
@@ -209,10 +226,12 @@ function update() {
     ball.vx = Math.sin(angle) * speed;
     ball.vy = Math.cos(angle) * speed;
     ball.y = topBottom + BALL_R;
+    S.sfx.play('bounce');
   }
 
   if (ball.y < -BALL_R) {
     botScore++;
+    S.sfx.play('score');
     updateStatus();
     if (botScore >= WIN_GOALS) {
       finishMatch();
@@ -220,9 +239,11 @@ function update() {
     }
     paused = true;
     resetBall(false);
-    setTimeout(() => { paused = false; }, 550);
+    clearTimeout(goalPauseTimer);
+    goalPauseTimer = setTimeout(() => { paused = false; }, 550);
   } else if (ball.y > H + BALL_R) {
     topScore++;
+    S.sfx.play('score');
     updateStatus();
     if (topScore >= WIN_GOALS) {
       finishMatch();
@@ -230,19 +251,24 @@ function update() {
     }
     paused = true;
     resetBall(true);
-    setTimeout(() => { paused = false; }, 550);
+    clearTimeout(goalPauseTimer);
+    goalPauseTimer = setTimeout(() => { paused = false; }, 550);
   }
 }
 
-function loop() {
-  update();
+function loop(now) {
+  const dt = lastFrameTime ? Math.min((now - lastFrameTime) / 16.667, 2) : 1;
+  lastFrameTime = now;
+  update(dt);
   draw();
-  if (!over) {
+  if (!over && !pausedBySystem) {
     rafId = requestAnimationFrame(loop);
   }
 }
 
 function handlePointerAt(clientX, clientY) {
+  if (pausedBySystem) return;
+  if (!started) beginPlay();
   const rect = canvas.getBoundingClientRect();
   const x = ((clientX - rect.left) / rect.width) * W;
   const y = ((clientY - rect.top) / rect.height) * H;
@@ -273,23 +299,57 @@ canvas.addEventListener('touchstart', handleTouches, { passive: true });
 canvas.addEventListener('touchmove', handleTouches, { passive: true });
 
 document.addEventListener('keydown', (e) => {
-  keys[e.key.toLowerCase()] = true;
+  const bd = document.getElementById('cj-shared-modal-backdrop');
+  if (bd && !bd.hidden) return;
+  const k = e.key.toLowerCase();
+  keys[k] = true;
+  if (!started && ['arrowleft', 'arrowright', 'a', 'd', ' '].includes(k)) {
+    beginPlay();
+  }
 });
 document.addEventListener('keyup', (e) => {
   keys[e.key.toLowerCase()] = false;
 });
 
+function pauseSystem() {
+  pausedBySystem = true;
+  cancelAnimationFrame(rafId);
+  lastFrameTime = 0;
+}
+
+function resumeSystem() {
+  if (!pausedBySystem) return;
+  pausedBySystem = false;
+  const bd = document.getElementById('cj-shared-modal-backdrop');
+  if (!over && (!bd || bd.hidden) && !document.hidden) {
+    lastFrameTime = 0;
+    rafId = requestAnimationFrame(loop);
+  }
+}
+
+window.addEventListener('cj:modal-open', pauseSystem);
+window.addEventListener('cj:modal-close', resumeSystem);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseSystem();
+  else resumeSystem();
+});
+
 function initGame() {
+  clearTimeout(goalPauseTimer);
   cancelAnimationFrame(rafId);
   topX = (W - PADDLE_W) / 2;
   botX = (W - PADDLE_W) / 2;
   topScore = 0;
   botScore = 0;
+  started = false;
   paused = false;
+  pausedBySystem = false;
   over = false;
+  lastFrameTime = 0;
+  if (readyOverlay) readyOverlay.classList.remove('is-hidden');
   updateStatus();
   resetBall();
-  loop();
+  rafId = requestAnimationFrame(loop);
 }
 
 resetBtn.addEventListener('click', initGame);

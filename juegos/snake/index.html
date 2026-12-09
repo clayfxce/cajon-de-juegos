@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="icon" href="../../src/sackboy.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23064e3b' stroke='%2386efac' stroke-width='4'/%3E%3Cpath d='M44 19 H21 V32 H42 V45 H20' fill='none' stroke='%234ade80' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='45' cy='45' r='5' fill='%23ef4444'/%3E%3C/svg%3E">
   <title>Snake</title>
   <link rel="stylesheet" href="../../src/iconos/css/all.min.css">
   <link rel="stylesheet" href="style.css">
@@ -16,7 +16,7 @@
       <i class="fa-solid fa-chevron-left"></i>
     </a>
     <div class="game-topbar-right">
-      <span class="mode-pill" id="modeBadge">Normal</span>
+      <span class="mode-pill" id="modeBadge"></span>
       <button type="button" class="btn-icon" id="restartBtn" aria-label="Reiniciar partida">
         <i class="fa-solid fa-rotate-right"></i>
       </button>
@@ -35,6 +35,9 @@
 
   <div class="game-stage" id="stage">
     <canvas id="snakeCanvas" width="320" height="320"></canvas>
+    <div class="game-ready-overlay" id="readyOverlay">
+      <span class="game-ready-pill"><i class="fa-solid fa-play" aria-hidden="true"></i> Toca o pulsa una tecla</span>
+    </div>
   </div>
 
   <div class="dpad" aria-label="Controles">

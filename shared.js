@@ -1,10 +1,165 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = 'v2.7.1';
+  const APP_VERSION = 'v2.8.0';
   const PROFILE_KEY = 'cajon_profile_v1';
   const SCORES_KEY = 'cajon_scores_v1';
   const THEME_KEY = 'cajon_theme_v1';
+  const MUTE_KEY = 'cajon_muted_v1';
+
+  /* ========================================================================
+     Audio retro sintetizado con Web Audio API (cero archivos externos)
+     ======================================================================== */
+  let audioCtx = null;
+
+  function isMuted() {
+    try {
+      return localStorage.getItem(MUTE_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function setMuted(val) {
+    try {
+      localStorage.setItem(MUTE_KEY, val ? '1' : '0');
+    } catch {
+      /* ignore */
+    }
+    syncMuteButtons();
+    return val;
+  }
+
+  function toggleMute() {
+    const next = !isMuted();
+    setMuted(next);
+    if (!next) playTone(580, 0.06, 'triangle', 0.08);
+    return next;
+  }
+
+  function syncMuteButtons() {
+    const muted = isMuted();
+    document.querySelectorAll('[data-cj-mute]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+      btn.setAttribute('aria-label', muted ? 'Activar sonido' : 'Silenciar sonido');
+      btn.title = muted ? 'Activar sonido' : 'Silenciar sonido';
+      const icon = btn.querySelector('i');
+      if (icon) {
+        icon.className = muted ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+      }
+    });
+  }
+
+  function getAudioCtx() {
+    if (isMuted()) return null;
+    const Ctx = global.AudioContext || global.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) {
+      try {
+        audioCtx = new Ctx();
+      } catch {
+        return null;
+      }
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration = 0.09, type = 'sine', gainPeak = 0.1, delay = 0) {
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    } catch {
+      /* ignore audio autoplay blocks */
+    }
+  }
+
+  const sfx = {
+    isMuted,
+    toggleMute,
+    play(name) {
+      if (isMuted()) return;
+      switch (name) {
+        case 'click':
+          playTone(520, 0.045, 'triangle', 0.06);
+          break;
+        case 'pop':
+          playTone(440, 0.065, 'sine', 0.09);
+          playTone(660, 0.065, 'sine', 0.07, 0.03);
+          break;
+        case 'match':
+          playTone(523.25, 0.09, 'triangle', 0.1);
+          playTone(659.25, 0.11, 'triangle', 0.1, 0.07);
+          break;
+        case 'apple':
+          playTone(587.33, 0.07, 'triangle', 0.1);
+          playTone(880, 0.1, 'triangle', 0.09, 0.05);
+          break;
+        case 'bounce':
+          playTone(380, 0.055, 'square', 0.05);
+          break;
+        case 'score':
+          playTone(493.88, 0.09, 'triangle', 0.09);
+          playTone(739.99, 0.14, 'triangle', 0.09, 0.08);
+          break;
+        case 'whack':
+          playTone(320, 0.07, 'triangle', 0.11);
+          playTone(540, 0.07, 'sine', 0.08, 0.03);
+          break;
+        case 'gold':
+          playTone(659.25, 0.08, 'triangle', 0.1);
+          playTone(880, 0.09, 'triangle', 0.1, 0.06);
+          playTone(1046.5, 0.14, 'triangle', 0.1, 0.12);
+          break;
+        case 'bomb':
+          playTone(140, 0.18, 'sawtooth', 0.11);
+          playTone(90, 0.22, 'sawtooth', 0.09, 0.08);
+          break;
+        case 'miss':
+          playTone(200, 0.1, 'sawtooth', 0.06);
+          break;
+        case 'win':
+          playTone(523.25, 0.1, 'triangle', 0.1);
+          playTone(659.25, 0.1, 'triangle', 0.1, 0.09);
+          playTone(783.99, 0.12, 'triangle', 0.1, 0.18);
+          playTone(1046.5, 0.22, 'triangle', 0.11, 0.28);
+          break;
+        case 'lose':
+          playTone(330, 0.12, 'triangle', 0.09);
+          playTone(261.63, 0.14, 'triangle', 0.09, 0.11);
+          playTone(196, 0.22, 'triangle', 0.08, 0.23);
+          break;
+        case 'simon0':
+          playTone(329.63, 0.22, 'sine', 0.12);
+          break;
+        case 'simon1':
+          playTone(261.63, 0.22, 'sine', 0.12);
+          break;
+        case 'simon2':
+          playTone(220.0, 0.22, 'sine', 0.12);
+          break;
+        case 'simon3':
+          playTone(164.81, 0.22, 'sine', 0.12);
+          break;
+        default:
+          break;
+      }
+    }
+  };
 
   let snowCanvas = null;
   let snowCtx = null;
@@ -150,10 +305,75 @@
     'fa-hat-wizard', 'fa-spider', 'fa-fish', 'fa-bug'
   ];
 
+  const AVATAR_ICON_LABELS = {
+    'fa-ghost': 'Fantasma',
+    'fa-robot': 'Robot',
+    'fa-dragon': 'Dragón',
+    'fa-cat': 'Gato',
+    'fa-dog': 'Perro',
+    'fa-skull': 'Calavera',
+    'fa-gamepad': 'Control',
+    'fa-rocket': 'Cohete',
+    'fa-bolt': 'Rayo',
+    'fa-crown': 'Corona',
+    'fa-fire': 'Fuego',
+    'fa-user-astronaut': 'Astronauta',
+    'fa-hat-wizard': 'Mago',
+    'fa-spider': 'Araña',
+    'fa-fish': 'Pez',
+    'fa-bug': 'Bicho'
+  };
+
   const AVATAR_COLORS = [
     '#3b82f6', '#ef4444', '#22c55e', '#f59e0b',
     '#06b6d4', '#ec4899', '#8b5cf6', '#14b8a6'
   ];
+
+  const AVATAR_COLOR_LABELS = {
+    '#3b82f6': 'Azul',
+    '#ef4444': 'Rojo',
+    '#22c55e': 'Verde',
+    '#f59e0b': 'Ámbar',
+    '#06b6d4': 'Cian',
+    '#ec4899': 'Rosa',
+    '#8b5cf6': 'Violeta',
+    '#14b8a6': 'Turquesa'
+  };
+
+  const GAME_MODES = {
+    tictactoe: [
+      { id: 'bot', label: 'vs Bot (IA)', icon: 'fa-robot', tier: 'bot' },
+      { id: 'friend', label: 'vs Amigo', icon: 'fa-user-group', tier: 'friend' }
+    ],
+    simonsays: [
+      { id: 'easy', label: 'Fácil', icon: 'fa-seedling', tier: 'easy' },
+      { id: 'normal', label: 'Normal (x1.5)', icon: 'fa-gauge', tier: 'normal' }
+    ],
+    memorama: [
+      { id: 'easy', label: 'Fácil (4x4)', icon: 'fa-seedling', tier: 'easy' },
+      { id: 'normal', label: 'Normal (4x5)', icon: 'fa-gauge', tier: 'normal' }
+    ],
+    puzzle: [
+      { id: '3x3', label: 'Fácil (3x3)', icon: 'fa-seedling', tier: 'easy' },
+      { id: '4x4', label: 'Normal (4x4)', icon: 'fa-gauge', tier: 'normal' }
+    ],
+    snake: [
+      { id: 'easy', label: 'Fácil', icon: 'fa-seedling', tier: 'easy' },
+      { id: 'normal', label: 'Normal', icon: 'fa-gauge', tier: 'normal' },
+      { id: 'hard', label: 'Difícil', icon: 'fa-fire', tier: 'hard' }
+    ],
+    whacamole: [
+      { id: 'easy', label: 'Fácil', icon: 'fa-seedling', tier: 'easy' },
+      { id: 'normal', label: 'Normal', icon: 'fa-gauge', tier: 'normal' },
+      { id: 'hard', label: 'Difícil', icon: 'fa-fire', tier: 'hard' }
+    ],
+    pong: [
+      { id: 'bot-easy', label: 'IA Fácil', icon: 'fa-robot', tier: 'easy' },
+      { id: 'bot-normal', label: 'IA Normal', icon: 'fa-robot', tier: 'normal' },
+      { id: 'bot-hard', label: 'IA Difícil', icon: 'fa-robot', tier: 'hard' },
+      { id: 'friend', label: 'vs Amigo', icon: 'fa-user-group', tier: 'friend' }
+    ]
+  };
 
   function createUserId() {
     return 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
@@ -397,9 +617,13 @@
 
   function closeSharedModal() {
     const backdrop = document.getElementById('cj-shared-modal-backdrop');
+    const wasOpen = backdrop && !backdrop.hidden;
     if (backdrop) {
       backdrop.classList.remove('is-open');
       backdrop.hidden = true;
+    }
+    if (wasOpen) {
+      global.dispatchEvent(new CustomEvent('cj:modal-close'));
     }
     if (lastFocusedBeforeModal && lastFocusedBeforeModal.isConnected && typeof lastFocusedBeforeModal.focus === 'function') {
       lastFocusedBeforeModal.focus();
@@ -409,7 +633,8 @@
 
   function openSharedModal({ titleHtml, bodyHtml, accentColor, lockClose = false }) {
     const backdrop = ensureModalRoot();
-    if (backdrop.hidden && document.activeElement instanceof HTMLElement) {
+    const wasHidden = backdrop.hidden;
+    if (wasHidden && document.activeElement instanceof HTMLElement) {
       lastFocusedBeforeModal = document.activeElement;
     }
     const modal = backdrop.querySelector('.cj-modal');
@@ -427,6 +652,10 @@
     bodyEl.innerHTML = bodyHtml;
     backdrop.hidden = false;
     backdrop.classList.add('is-open');
+
+    if (wasHidden) {
+      global.dispatchEvent(new CustomEvent('cj:modal-open'));
+    }
 
     // Reinicia la animación bounce
     modal.style.animation = 'none';
@@ -446,7 +675,69 @@
     return bodyEl;
   }
 
+  function attachModeSwitcher(badgeEl, gameId, currentMode) {
+    const modes = GAME_MODES[gameId];
+    const gameMeta = GAMES[gameId];
+    if (!badgeEl || !modes || modes.length < 2 || !gameMeta) return;
+
+    badgeEl.classList.add('is-clickable');
+    badgeEl.setAttribute('role', 'button');
+    badgeEl.setAttribute('tabindex', '0');
+    badgeEl.setAttribute('aria-label', 'Cambiar dificultad o modo');
+    badgeEl.title = 'Toca para cambiar modo';
+
+    if (!badgeEl.querySelector('.mode-pill-caret')) {
+      const caret = document.createElement('i');
+      caret.className = 'fa-solid fa-chevron-down mode-pill-caret';
+      caret.setAttribute('aria-hidden', 'true');
+      badgeEl.appendChild(caret);
+    }
+
+    const openPicker = () => {
+      const body = openSharedModal({
+        titleHtml: `<i class="fa-solid ${gameMeta.icon}"></i> Cambiar modo`,
+        accentColor: gameMeta.color,
+        bodyHtml: `
+          <div class="cj-mode-switch-grid">
+            ${modes
+              .map(
+                (m) => `
+                  <button type="button" class="cj-mode-switch-btn ${m.id === currentMode ? 'is-current' : ''}" data-mode="${m.id}">
+                    <span><i class="fa-solid ${m.icon}" aria-hidden="true"></i> ${escapeHtml(m.label)}</span>
+                    ${m.id === currentMode ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : '<i class="fa-solid fa-chevron-right" aria-hidden="true"></i>'}
+                  </button>`
+              )
+              .join('')}
+          </div>
+        `
+      });
+
+      body.querySelectorAll('.cj-mode-switch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextMode = btn.dataset.mode;
+          if (nextMode === currentMode) {
+            closeSharedModal();
+            return;
+          }
+          const url = new URL(window.location.href);
+          url.searchParams.set('mode', nextMode);
+          navigateTo(url.toString());
+        });
+      });
+    };
+
+    badgeEl.addEventListener('click', openPicker);
+    badgeEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openPicker();
+      }
+    });
+  }
+
   function showEndModal({ game, outcome, title, subtitle, score, isNewRecord, onReplay, homeUrl = '../../index.html' }) {
+    if (outcome === 'win') sfx.play('win');
+    else if (outcome === 'lose') sfx.play('lose');
     const gameMeta = GAMES[game] || { name: 'Juego', color: '#5b21b6' };
     const iconClass = outcome === 'win'
       ? 'fa-trophy is-win'
@@ -688,11 +979,31 @@
     );
   }
 
-  // Intercepta botones de regreso en pantallas de juego, inicia nieve si aplica y sincroniza puntajes
+  // Intercepta botones de regreso en pantallas de juego, inyecta botón mute, inicia nieve si aplica y sincroniza puntajes
   document.addEventListener('DOMContentLoaded', () => {
     if (getTheme() === 'christmas') {
       startSnow();
     }
+
+    // Inyecta botón de silencio en la topbar de cada juego
+    const gameTopbarRight = document.querySelector('.game-topbar-right');
+    if (gameTopbarRight && !document.getElementById('cjMuteBtn')) {
+      const muteBtn = document.createElement('button');
+      muteBtn.type = 'button';
+      muteBtn.id = 'cjMuteBtn';
+      muteBtn.className = 'btn-icon';
+      muteBtn.setAttribute('data-cj-mute', 'true');
+      muteBtn.innerHTML = '<i class="fa-solid fa-volume-high" aria-hidden="true"></i>';
+      muteBtn.addEventListener('click', toggleMute);
+      gameTopbarRight.appendChild(muteBtn);
+    }
+
+    document.querySelectorAll('[data-cj-mute]').forEach((btn) => {
+      if (btn.id !== 'cjMuteBtn') {
+        btn.addEventListener('click', toggleMute);
+      }
+    });
+    syncMuteButtons();
 
     document.querySelectorAll('a.back').forEach((link) => {
       link.addEventListener('click', (e) => {
@@ -708,8 +1019,12 @@
   global.CajonShared = {
     APP_VERSION,
     GAMES,
+    GAME_MODES,
     AVATAR_ICONS,
+    AVATAR_ICON_LABELS,
     AVATAR_COLORS,
+    AVATAR_COLOR_LABELS,
+    sfx,
     getTheme,
     applyTheme,
     toggleTheme,
@@ -719,6 +1034,7 @@
     recordScore,
     fetchGlobalScores,
     syncLocalScoresToServer,
+    attachModeSwitcher,
     openSharedModal,
     closeSharedModal,
     showEndModal,

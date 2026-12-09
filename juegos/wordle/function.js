@@ -50,7 +50,7 @@ const LAST_WORD_KEY = 'cajon_wordle_last';
 const STREAK_KEY = 'cajon_wordle_streak';
 const ROWS = 6;
 const COLS = 5;
-const LAYOUT = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
+const LAYOUT = ['QWERTYUIOP', 'ASDFGHJKL', 'ZXCVBNM'];
 
 const gridEl = document.getElementById('grid');
 const statusEl = document.getElementById('status');
@@ -155,8 +155,9 @@ function handleKey(label) {
     const letter = label === 'Ñ' ? 'N' : label;
     board[currentRow][currentCol] = letter;
     const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
-    tile.textContent = label;
+    tile.textContent = letter;
     tile.classList.add('filled', 'pop');
+    S.sfx.play('click');
     currentCol++;
   }
 }
@@ -168,6 +169,7 @@ function backspace() {
     const tile = document.getElementById(`tile-${currentRow}-${currentCol}`);
     tile.textContent = '';
     tile.classList.remove('filled', 'pop');
+    S.sfx.play('click');
   }
 }
 
@@ -210,6 +212,7 @@ async function finishGame(won, attempts) {
 function submitRow() {
   if (currentCol < COLS) {
     statusEl.textContent = 'Faltan letras';
+    S.sfx.play('miss');
     const rowEl = document.getElementById('row-' + currentRow);
     rowEl.classList.remove('is-shaking');
     void rowEl.offsetWidth;
@@ -237,17 +240,26 @@ function submitRow() {
     }
   }
 
+  const STATE_RANK = { absent: 1, present: 2, correct: 3 };
   for (let i = 0; i < COLS; i++) {
     const tile = document.getElementById(`tile-${currentRow}-${i}`);
     tile.classList.remove('pop');
     void tile.offsetWidth;
     tile.classList.add(result[i], 'pop');
 
-    const keyId = 'key-' + guess[i];
-    const keyEl = document.getElementById(keyId) || document.getElementById('key-Ñ');
-    if (keyEl && !keyEl.classList.contains('correct')) {
-      keyEl.classList.remove('present', 'absent');
-      keyEl.classList.add(result[i]);
+    const keyEl = document.getElementById('key-' + guess[i]);
+    if (keyEl) {
+      const currentState = keyEl.classList.contains('correct')
+        ? 'correct'
+        : keyEl.classList.contains('present')
+          ? 'present'
+          : keyEl.classList.contains('absent')
+            ? 'absent'
+            : '';
+      if ((STATE_RANK[result[i]] || 0) > (STATE_RANK[currentState] || 0)) {
+        keyEl.classList.remove('present', 'absent', 'correct');
+        keyEl.classList.add(result[i]);
+      }
     }
   }
 
@@ -267,6 +279,8 @@ function submitRow() {
 
 document.addEventListener('keydown', (e) => {
   if (over) return;
+  const bd = document.getElementById('cj-shared-modal-backdrop');
+  if (bd && !bd.hidden) return;
   const k = e.key.toUpperCase();
   if (k === 'ENTER') handleKey('ENTER');
   else if (k === 'BACKSPACE') handleKey('⌫');

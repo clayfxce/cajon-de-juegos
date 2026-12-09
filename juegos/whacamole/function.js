@@ -19,6 +19,7 @@ const MODE_CFG = {
 const GAME_SECONDS = 30;
 modeBadge.textContent = MODE_CFG.label;
 modeBadge.dataset.tier = MODE_CFG.tier;
+S.attachModeSwitcher(modeBadge, 'whacamole', mode);
 
 let holes = [];
 let score = 0;
@@ -26,6 +27,7 @@ let hits = 0;
 let bombsHit = 0;
 let timeLeft = GAME_SECONDS;
 let active = false;
+let pausedBySystem = false;
 let spawnTimer = null;
 let countdownTimer = null;
 
@@ -49,7 +51,16 @@ function buildHoles() {
       </div>
       <div class="bomb"><i class="fa-solid fa-bomb"></i></div>
     `;
-    hole.addEventListener('pointerdown', () => whack(i));
+    hole.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      whack(i);
+    });
+    hole.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        whack(i);
+      }
+    });
     gridEl.appendChild(hole);
     holes.push({ el: hole, state: 'down', gold: false, hideTimer: null });
   }
@@ -105,12 +116,23 @@ function popRandom() {
   }, MODE_CFG.stay);
 }
 
+function showPop(holeEl, text, variant) {
+  const pop = document.createElement('span');
+  pop.className = `whack-pop whack-pop--${variant}`;
+  pop.textContent = text;
+  pop.setAttribute('aria-hidden', 'true');
+  holeEl.appendChild(pop);
+  setTimeout(() => pop.remove(), 540);
+}
+
 function whack(idx) {
-  if (!active) return;
+  if (!active || pausedBySystem) return;
   const h = holes[idx];
 
   if (h.state === 'down') {
     // Tocar hoyo vacío quita 1s y tiembla solo el contador de tiempo
+    S.sfx.play('miss');
+    showPop(h.el, '-1s', 'minus');
     shakeTimer(1);
     return;
   }
@@ -121,20 +143,25 @@ function whack(idx) {
     clearTimeout(h.hideTimer);
     h.el.classList.remove('is-bomb');
     h.el.classList.add('is-boom');
-    setTimeout(() => hideHole(idx), 200);
+    S.sfx.play('bomb');
+    showPop(h.el, '-3s', 'minus');
+    h.hideTimer = setTimeout(() => hideHole(idx), 200);
     shakeTimer(3);
     return;
   }
 
-  const pts = h.gold ? 30 : 10;
+  const isGold = h.gold;
+  const pts = isGold ? 30 : 10;
   score += pts;
   hits++;
   h.state = 'down';
   h.el.classList.add('is-whacked');
+  S.sfx.play(isGold ? 'gold' : 'whack');
+  showPop(h.el, `+${pts}`, isGold ? 'gold' : 'plus');
   updateHud();
 
   clearTimeout(h.hideTimer);
-  setTimeout(() => hideHole(idx), 110);
+  h.hideTimer = setTimeout(() => hideHole(idx), 110);
 }
 
 async function endGame() {
@@ -160,6 +187,35 @@ async function endGame() {
   }, 260);
 }
 
+function startTimers() {
+  clearInterval(spawnTimer);
+  clearInterval(countdownTimer);
+  spawnTimer = setInterval(popRandom, MODE_CFG.spawn);
+  countdownTimer = setInterval(() => {
+    timeLeft--;
+    updateHud();
+    if (timeLeft <= 0) {
+      endGame();
+    }
+  }, 1000);
+}
+
+function pauseGame() {
+  if (!active) return;
+  pausedBySystem = true;
+  clearInterval(spawnTimer);
+  clearInterval(countdownTimer);
+}
+
+function resumeGame() {
+  if (!pausedBySystem) return;
+  pausedBySystem = false;
+  const bd = document.getElementById('cj-shared-modal-backdrop');
+  if (active && (!bd || bd.hidden) && !document.hidden) {
+    startTimers();
+  }
+}
+
 function startGame() {
   clearInterval(spawnTimer);
   clearInterval(countdownTimer);
@@ -170,20 +226,21 @@ function startGame() {
   bombsHit = 0;
   timeLeft = GAME_SECONDS;
   active = true;
+  pausedBySystem = false;
   startBtn.textContent = 'Reiniciar';
   hudTimeEl.classList.remove('is-shaking', 'is-danger');
   updateHud();
 
   popRandom();
-  spawnTimer = setInterval(popRandom, MODE_CFG.spawn);
-  countdownTimer = setInterval(() => {
-    timeLeft--;
-    updateHud();
-    if (timeLeft <= 0) {
-      endGame();
-    }
-  }, 1000);
+  startTimers();
 }
+
+window.addEventListener('cj:modal-open', pauseGame);
+window.addEventListener('cj:modal-close', resumeGame);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseGame();
+  else resumeGame();
+});
 
 startBtn.addEventListener('click', startGame);
 gameScoreBtn.addEventListener('click', () => {

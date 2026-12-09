@@ -30,7 +30,11 @@
                 <span class="trophy-label">Ranking</span>
             </button>
 
-            <button type="button" class="more-btn" id="moreBtn" aria-label="Créditos y compartir">
+            <button type="button" class="more-btn" id="muteBtn" data-cj-mute="true" aria-label="Silenciar sonido" aria-pressed="false">
+                <i class="fa-solid fa-volume-high" aria-hidden="true"></i>
+            </button>
+
+            <button type="button" class="more-btn" id="moreBtn" aria-label="Información y compartir">
                 <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
             </button>
         </div>
@@ -216,7 +220,7 @@
             color: '#2563eb',
             href: 'juegos/tictactoe/index.html',
             desc: 'El clásico tres en raya. Juega contra la IA o reta a un amigo en el mismo dispositivo.',
-            rules: 'Coloca 3 marcas en línea (horizontal, vertical o diagonal). Victoria vs Bot: +150 pts. Victoria vs Amigo: +50 pts.',
+            rules: 'Coloca 3 marcas en línea (horizontal, vertical o diagonal). Victoria vs Bot: +150 pts (+30 pts por racha consecutiva). Victoria vs Amigo: +50 pts.',
             modes: [
               { id: 'bot', label: 'vs Bot (IA)', icon: 'fa-robot', tier: 'bot' },
               { id: 'friend', label: 'vs Amigo', icon: 'fa-user-group', tier: 'friend' }
@@ -248,7 +252,7 @@
           },
           puzzle: {
             id: 'puzzle',
-            name: 'Puzzle deslizante',
+            name: 'Puzzle',
             color: '#d97706',
             href: 'juegos/puzzle/index.html',
             desc: 'Desliza las fichas numéricas hasta ordenarlas del menor al mayor.',
@@ -301,11 +305,11 @@
             color: '#0284c7',
             href: 'juegos/pong/index.html',
             desc: 'Mesa vertical de hockey/pong con barras anchas para controlar con el dedo.',
-            rules: 'Primero en llegar a 5 goles gana. Victoria vs Bot: +200 pts (+20 por diferencia). vs Amigo: +80 pts.',
+            rules: 'Primero en llegar a 5 goles gana. Victoria vs IA: 140 pts (Fácil), 200 pts (Normal) o 300 pts (Difícil) + 20 por diferencia. vs Amigo: +80 pts.',
             modes: [
-              { id: 'bot-easy', label: 'vs IA Fácil', icon: 'fa-robot', tier: 'easy' },
-              { id: 'bot-normal', label: 'vs IA Normal', icon: 'fa-robot', tier: 'normal' },
-              { id: 'bot-hard', label: 'vs IA Difícil', icon: 'fa-robot', tier: 'hard' },
+              { id: 'bot-easy', label: 'IA Fácil', icon: 'fa-robot', tier: 'easy' },
+              { id: 'bot-normal', label: 'IA Normal', icon: 'fa-robot', tier: 'normal' },
+              { id: 'bot-hard', label: 'IA Difícil', icon: 'fa-robot', tier: 'hard' },
               { id: 'friend', label: 'vs Amigo', icon: 'fa-user-group', tier: 'friend' }
             ]
           }
@@ -327,14 +331,14 @@
 
           const iconsHtml = S.AVATAR_ICONS.map(
             (ic) => `
-              <button type="button" class="prof-icon-opt ${ic === selectedIcon ? 'is-selected' : ''}" data-icon="${ic}" aria-label="${ic}">
-                <i class="fa-solid ${ic}"></i>
+              <button type="button" class="prof-icon-opt ${ic === selectedIcon ? 'is-selected' : ''}" data-icon="${ic}" aria-label="Avatar ${S.escapeHtml((S.AVATAR_ICON_LABELS && S.AVATAR_ICON_LABELS[ic]) || ic)}">
+                <i class="fa-solid ${ic}" aria-hidden="true"></i>
               </button>`
           ).join('');
 
           const colorsHtml = S.AVATAR_COLORS.map(
             (col) => `
-              <button type="button" class="prof-color-opt ${col === selectedColor ? 'is-selected' : ''}" data-color="${col}" style="background:${col}" aria-label="${col}"></button>`
+              <button type="button" class="prof-color-opt ${col === selectedColor ? 'is-selected' : ''}" data-color="${col}" style="background:${col}" aria-label="Color ${S.escapeHtml((S.AVATAR_COLOR_LABELS && S.AVATAR_COLOR_LABELS[col]) || col)}"></button>`
           ).join('');
 
           const body = S.openSharedModal({
@@ -398,7 +402,38 @@
               color: selectedColor,
               firstVisitDone: true
             });
-            syncProfileUI();
+            function syncBestBadges() {
+          const bestMap = (S.getLocalScoresData() || {}).best || {};
+          document.querySelectorAll('.carta[data-game]').forEach((card) => {
+            const gameId = card.dataset.game;
+            const pts = Number(bestMap[gameId]) || 0;
+            const head = card.querySelector('.carta-head');
+            const titleEl = card.querySelector('.carta-titulo');
+            if (!head || !titleEl) return;
+            let row = head.querySelector('.carta-head-row');
+            if (!row) {
+              row = document.createElement('div');
+              row.className = 'carta-head-row';
+              head.insertBefore(row, titleEl);
+              row.appendChild(titleEl);
+            }
+            let badge = row.querySelector('.carta-best');
+            if (pts > 0) {
+              if (!badge) {
+                badge = document.createElement('span');
+                badge.className = 'carta-best';
+                row.appendChild(badge);
+              }
+              badge.innerHTML = `<i class="fa-solid fa-crown" aria-hidden="true"></i>${pts}`;
+              badge.setAttribute('aria-label', `Mejor puntaje: ${pts}`);
+            } else if (badge) {
+              badge.remove();
+            }
+          });
+        }
+
+        syncProfileUI();
+        syncBestBadges();
             S.closeSharedModal();
           });
         }
@@ -493,9 +528,10 @@
               <div class="share-link-row">
                 <input type="text" class="share-link-input" id="shareUrlInput" value="${shareUrl}" readonly aria-label="Enlace para compartir">
                 <button type="button" class="share-copy-btn" id="shareCopyBtn" aria-label="Copiar enlace">
-                  <i class="fa-regular fa-copy"></i>
+                  <i class="fa-regular fa-copy" aria-hidden="true"></i>
                 </button>
               </div>
+              <span class="sr-only" id="shareLiveStatus" aria-live="polite"></span>
               <div class="share-qr-wrap">
                 <div class="share-qr-card">${qrSvg}</div>
                 <span class="share-qr-hint">cajon-de-juegos.pages.dev</span>
@@ -505,6 +541,7 @@
 
           const copyBtn = body.querySelector('#shareCopyBtn');
           const urlInput = body.querySelector('#shareUrlInput');
+          const liveStatus = body.querySelector('#shareLiveStatus');
           copyBtn.addEventListener('click', async () => {
             try {
               if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -518,10 +555,14 @@
               try { document.execCommand('copy'); } catch {}
             }
             copyBtn.classList.add('is-copied');
-            copyBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+            copyBtn.setAttribute('aria-label', 'Enlace copiado');
+            copyBtn.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+            if (liveStatus) liveStatus.textContent = '¡Enlace copiado al portapapeles!';
             setTimeout(() => {
               copyBtn.classList.remove('is-copied');
-              copyBtn.innerHTML = '<i class="fa-regular fa-copy"></i>';
+              copyBtn.setAttribute('aria-label', 'Copiar enlace');
+              copyBtn.innerHTML = '<i class="fa-regular fa-copy" aria-hidden="true"></i>';
+              if (liveStatus) liveStatus.textContent = '';
             }, 1800);
           });
         }
@@ -543,10 +584,10 @@
                   <span class="version-pill">Versión ${S.escapeHtml(S.APP_VERSION)}</span>
                 </div>
                 <ul class="credits-list">
-                  <li>Joel Fernando Juarez Barron</li>
+                  <li>Joel Fernando Juárez Barrón</li>
                   <li>Alejandro Loredo Rojas</li>
                   <li>Jorge Loredo Rojas</li>
-                  <li>Carlos Raul Torres Azpeitia</li>
+                  <li>Carlos Raúl Torres Azpeitia</li>
                 </ul>
                 <p class="credits-note">Página hecha como proyecto de la clase de Administración de Servidores en el séptimo semestre de Ingeniería Informática.</p>
               </div>
@@ -587,7 +628,38 @@
           });
         });
 
+        function syncBestBadges() {
+          const bestMap = (S.getLocalScoresData() || {}).best || {};
+          document.querySelectorAll('.carta[data-game]').forEach((card) => {
+            const gameId = card.dataset.game;
+            const pts = Number(bestMap[gameId]) || 0;
+            const head = card.querySelector('.carta-head');
+            const titleEl = card.querySelector('.carta-titulo');
+            if (!head || !titleEl) return;
+            let row = head.querySelector('.carta-head-row');
+            if (!row) {
+              row = document.createElement('div');
+              row.className = 'carta-head-row';
+              head.insertBefore(row, titleEl);
+              row.appendChild(titleEl);
+            }
+            let badge = row.querySelector('.carta-best');
+            if (pts > 0) {
+              if (!badge) {
+                badge = document.createElement('span');
+                badge.className = 'carta-best';
+                row.appendChild(badge);
+              }
+              badge.innerHTML = `<i class="fa-solid fa-crown" aria-hidden="true"></i>${pts}`;
+              badge.setAttribute('aria-label', `Mejor puntaje: ${pts}`);
+            } else if (badge) {
+              badge.remove();
+            }
+          });
+        }
+
         syncProfileUI();
+        syncBestBadges();
         if (!S.getProfile().firstVisitDone) {
           S.saveProfile({ firstVisitDone: true });
           openProfileModal(true);

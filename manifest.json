@@ -1,7 +1,7 @@
 {
   "name": "Cajón de juegos",
   "short_name": "Cajón",
-  "description": "Cinco juegos arcade en HTML: Tic Tac Toe, Simón dice, Memorama, Puzzle y Wordle.",
+  "description": "Ocho juegos arcade en HTML: Tic Tac Toe, Simón dice, Memorama, Puzzle, Wordle, Snake, Whac-A-Mole y Air Pong.",
   "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",

@@ -21,6 +21,7 @@ const MULTIPLIER = isNormalMode ? 1.5 : 1;
 
 modeBadge.textContent = isNormalMode ? 'Normal x1.5' : 'Fácil';
 modeBadge.dataset.tier = isNormalMode ? 'normal' : 'easy';
+S.attachModeSwitcher(modeBadge, 'simonsays', mode);
 
 let sequence = [];
 let userStep = 0;
@@ -30,6 +31,7 @@ let runId = 0;
 function lightUp(i, duration = LIGHT_MS, gap = GAP_MS) {
   return new Promise((resolve) => {
     pads[i].classList.add('lit');
+    S.sfx.play('simon' + i);
     setTimeout(() => {
       pads[i].classList.remove('lit');
       setTimeout(resolve, gap);
@@ -66,6 +68,7 @@ function startNewGame() {
   sequence = [];
   userStep = 0;
   accepting = false;
+  startBtn.textContent = 'Reiniciar';
   pads.forEach((p) => p.classList.remove('lit'));
   stageEl.classList.remove('is-shaking');
   nextRound();

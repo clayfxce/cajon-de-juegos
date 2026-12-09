@@ -5,6 +5,7 @@ const statusEl = document.getElementById('status');
 const scoreValEl = document.getElementById('scoreVal');
 const applesValEl = document.getElementById('applesVal');
 const stageEl = document.getElementById('stage');
+const readyOverlay = document.getElementById('readyOverlay');
 const modeBadge = document.getElementById('modeBadge');
 const restartBtn = document.getElementById('restartBtn');
 const gameScoreBtn = document.getElementById('gameScoreBtn');
@@ -24,6 +25,7 @@ const CELL = canvas.width / GRID;
 
 modeBadge.textContent = MODE_CFG.label;
 modeBadge.dataset.tier = MODE_CFG.tier;
+S.attachModeSwitcher(modeBadge, 'snake', mode);
 
 let snake = [];
 let dir = { x: 1, y: 0 };
@@ -33,6 +35,8 @@ let score = 0;
 let apples = 0;
 let timer = null;
 let over = false;
+let started = false;
+let pausedBySystem = false;
 
 function updateHud() {
   scoreValEl.textContent = String(score);
@@ -60,11 +64,11 @@ function draw() {
     }
   }
 
-  // Manzana brillante con hoja y reflejo
+  // Manzana brillante con hoja y reflejo (margen seguro para fila 0)
   if (apple) {
     const ax = apple.x * CELL + CELL / 2;
-    const ay = apple.y * CELL + CELL / 2 + 1;
-    const r = CELL * 0.37;
+    const ay = apple.y * CELL + CELL / 2 + 1.5;
+    const r = CELL * 0.34;
 
     ctx.fillStyle = '#ef4444';
     ctx.strokeStyle = '#7f1d1d';
@@ -83,7 +87,7 @@ function draw() {
     // Tallo y hoja
     ctx.fillStyle = '#86efac';
     ctx.beginPath();
-    ctx.ellipse(ax + 3, ay - r - 1, 3.8, 2, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(ax + 2.5, ay - r + 0.5, 3.4, 1.8, -0.45, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -201,6 +205,7 @@ function step() {
   if (apple && head.x === apple.x && head.y === apple.y) {
     apples++;
     score += PTS_PER_APPLE;
+    S.sfx.play('apple');
     updateHud();
     apple = spawnApple();
     if (!apple) {
@@ -215,8 +220,32 @@ function step() {
   draw();
 }
 
+function startLoop() {
+  if (started || over) return;
+  started = true;
+  if (readyOverlay) readyOverlay.classList.add('is-hidden');
+  clearInterval(timer);
+  timer = setInterval(step, TICK_MS);
+}
+
+function pauseLoop() {
+  pausedBySystem = true;
+  clearInterval(timer);
+  timer = null;
+}
+
+function resumeLoop() {
+  if (!pausedBySystem) return;
+  pausedBySystem = false;
+  const bd = document.getElementById('cj-shared-modal-backdrop');
+  if (started && !over && (!bd || bd.hidden) && !document.hidden) {
+    clearInterval(timer);
+    timer = setInterval(step, TICK_MS);
+  }
+}
+
 function setDirection(name) {
-  if (over) return;
+  if (over || pausedBySystem) return;
   const map = {
     up: { x: 0, y: -1 },
     down: { x: 0, y: 1 },
@@ -227,10 +256,12 @@ function setDirection(name) {
   if (!d) return;
   if (d.x === -dir.x && d.y === -dir.y) return;
   nextDir = d;
+  if (!started) startLoop();
 }
 
 function initGame() {
   clearInterval(timer);
+  timer = null;
   snake = [
     { x: 6, y: 8 },
     { x: 5, y: 8 },
@@ -241,13 +272,26 @@ function initGame() {
   score = 0;
   apples = 0;
   over = false;
+  started = false;
+  pausedBySystem = false;
   apple = spawnApple();
   stageEl.classList.remove('is-shaking');
+  if (readyOverlay) readyOverlay.classList.remove('is-hidden');
   updateHud();
   statusEl.textContent = 'Desliza o usa la cruceta';
   draw();
-  timer = setInterval(step, TICK_MS);
 }
+
+window.addEventListener('cj:modal-open', pauseLoop);
+window.addEventListener('cj:modal-close', resumeLoop);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseLoop();
+  else resumeLoop();
+});
+
+canvas.addEventListener('click', () => {
+  if (!started && !over) startLoop();
+});
 
 document.querySelectorAll('.dpad-btn').forEach((btn) => {
   btn.addEventListener('click', () => setDirection(btn.dataset.dir));

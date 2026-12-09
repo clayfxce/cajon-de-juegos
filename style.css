@@ -194,6 +194,10 @@ html[data-theme="christmas"] body.home-page::before {
   .cuerpo {
     margin: clamp(0.85rem, 3.5dvh, 2.25rem) auto auto;
   }
+
+  #cajon-titulo {
+    max-width: 24ch;
+  }
 }
 
 .hero {
@@ -404,6 +408,35 @@ html[data-theme="christmas"] .carta-head {
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
+}
+
+.carta-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.carta-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.12rem 0.44rem;
+  border-radius: var(--radius-pill);
+  background: #fef3c7;
+  border: 1.5px solid #f59e0b;
+  color: #92400e;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  flex-shrink: 0;
+}
+
+.carta-best i {
+  font-size: 0.65rem;
+  color: #d97706;
 }
 
 .carta-titulo {
@@ -683,7 +716,7 @@ html[data-theme="christmas"] .carta-head {
 
 .gm-modes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
   gap: 0.45rem;
 }
 

@@ -16,6 +16,7 @@ const ICONS = ALL_ICONS.slice(0, PAIRS_COUNT);
 
 modeBadge.textContent = is4x5 ? 'Normal 4x5' : 'Fácil 4x4';
 modeBadge.dataset.tier = is4x5 ? 'normal' : 'easy';
+S.attachModeSwitcher(modeBadge, 'memorama', mode);
 if (is4x5) gridEl.classList.add('grid--hard');
 
 let flipped = [];
@@ -23,6 +24,7 @@ let matchedCount = 0;
 let moves = 0;
 let lock = false;
 let startTime = 0;
+let mismatchTimer = null;
 
 function shuffled() {
   const deck = [...ICONS, ...ICONS];
@@ -39,6 +41,8 @@ function updateHud() {
 }
 
 function init() {
+  clearTimeout(mismatchTimer);
+  mismatchTimer = null;
   gridEl.innerHTML = '';
   flipped = [];
   matchedCount = 0;
@@ -91,6 +95,7 @@ function flip(card) {
   if (!startTime) startTime = Date.now();
 
   card.classList.add('flipped');
+  S.sfx.play('pop');
   flipped.push(card);
 
   if (flipped.length === 2) {
@@ -101,6 +106,7 @@ function flip(card) {
     if (a.dataset.icon === b.dataset.icon) {
       a.classList.add('matched');
       b.classList.add('matched');
+      S.sfx.play('match');
       flipped = [];
       lock = false;
       matchedCount++;
@@ -109,7 +115,8 @@ function flip(card) {
         finishGame();
       }
     } else {
-      setTimeout(() => {
+      mismatchTimer = setTimeout(() => {
+        mismatchTimer = null;
         a.classList.remove('flipped');
         b.classList.remove('flipped');
         flipped = [];
