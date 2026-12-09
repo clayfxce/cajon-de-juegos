@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = 'v2.6.0';
+  const APP_VERSION = 'v2.6.1';
   const PROFILE_KEY = 'cajon_profile_v1';
   const SCORES_KEY = 'cajon_scores_v1';
   const THEME_KEY = 'cajon_theme_v1';
@@ -27,8 +27,15 @@
   }
 
   function toggleTheme() {
-    const current = getTheme();
-    return applyTheme(current === 'christmas' ? 'original' : 'christmas');
+    const next = getTheme() === 'christmas' ? 'original' : 'christmas';
+    document.body.classList.add('is-theme-switching');
+    setTimeout(() => {
+      applyTheme(next);
+      requestAnimationFrame(() => {
+        document.body.classList.remove('is-theme-switching');
+      });
+    }, 170);
+    return next;
   }
 
   // Aplica el tema navideño por defecto inmediatamente al cargar
@@ -430,31 +437,47 @@
       const profile = getProfile();
 
       if (activeTab === 'personal') {
+        const MODE_LABELS = {
+          easy: 'Fácil',
+          normal: 'Normal',
+          hard: 'Difícil',
+          fast: 'Normal',
+          classic: 'Clásico',
+          '3x3': 'Fácil 3x3',
+          '4x4': 'Normal 4x4',
+          bot: 'vs Bot',
+          'bot-easy': 'vs IA Fácil',
+          'bot-normal': 'vs IA Normal',
+          'bot-hard': 'vs IA Difícil',
+          friend: 'vs Amigo'
+        };
         const local = getLocalScoresData();
         const best = Number(local.best[activeGame]) || 0;
-        const history = local.history[activeGame] || [];
+        const history = (local.history[activeGame] || []).filter((item) => item && Number(item.score) > 0);
         if (best === 0 && history.length === 0) {
           listEl.innerHTML = `<div class="cj-empty">Aún no tienes puntajes en ${escapeHtml(GAMES[activeGame].name)}.</div>`;
           return;
         }
         listEl.innerHTML = `
-          <div class="cj-score-row is-me">
+          <div class="cj-score-row is-first is-me">
             <span class="cj-score-rank"><i class="fa-solid fa-crown"></i></span>
             <span class="cj-avatar-badge" style="background:${escapeHtml(profile.color)}">
               <i class="fa-solid ${escapeHtml(profile.avatar)}"></i>
             </span>
-            <span class="cj-score-name">${escapeHtml(profile.username)} (Récord)</span>
+            <span class="cj-score-name">${escapeHtml(profile.username)}</span>
             <span class="cj-score-pts">${best} pts</span>
           </div>
+          ${history.length > 0 ? '<div class="cj-history-label">Tus últimas partidas</div>' : ''}
           ${history
-            .map(
-              (item, idx) => `
+            .map((item, idx) => {
+              const modeLabel = MODE_LABELS[item.mode] || item.mode || 'Normal';
+              return `
               <div class="cj-score-row">
                 <span class="cj-score-rank">#${idx + 1}</span>
-                <span class="cj-score-name">${escapeHtml(item.mode || 'normal')}</span>
+                <span class="cj-score-name">${escapeHtml(modeLabel)}</span>
                 <span class="cj-score-pts">${item.score} pts</span>
-              </div>`
-            )
+              </div>`;
+            })
             .join('')}
         `;
       } else {
