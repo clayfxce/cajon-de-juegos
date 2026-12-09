@@ -221,7 +221,7 @@ body.game-page {
   }
 }
 
-body.game-page > * {
+body.game-page > :not(#xmasSnowCanvas):not(.cj-modal-backdrop) {
   position: relative;
   z-index: 1;
 }
@@ -229,6 +229,12 @@ body.game-page > * {
 body.game-page > #xmasSnowCanvas {
   position: fixed;
   z-index: 0;
+}
+
+body.game-page > .cj-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
 }
 
 .game-topbar {
