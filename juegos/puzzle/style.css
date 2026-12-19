@@ -40,7 +40,7 @@ body.game-page > h1 {
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
-  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast), transform var(--transition-fast);
 }
 
 .board--4x4 .tile {
@@ -50,9 +50,9 @@ body.game-page > h1 {
 
 @media (hover: hover) {
   .tile:hover:not(.empty) {
-    background: var(--friv-gold);
-    border-color: var(--frame-white);
-    color: var(--friv-gold-ink);
+    background: linear-gradient(180deg, oklch(100% 0 0) 0%, oklch(94% 0.02 75) 100%);
+    border-color: oklch(84% 0.09 75);
+    transform: translateY(-1px);
   }
 }
 

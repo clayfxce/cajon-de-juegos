@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = 'v2.9.0';
+  const APP_VERSION = 'v2.9.1';
   const PROFILE_KEY = 'cajon_profile_v1';
   const SCORES_KEY = 'cajon_scores_v1';
   const LOCAL_ANALYTICS_KEY = 'cajon_local_analytics_v1';
