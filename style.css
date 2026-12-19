@@ -507,6 +507,16 @@ html[data-theme="christmas"] .carta-head {
       6px;
   }
 
+  .trophy-btn {
+    width: 46px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .trophy-label {
+    display: none;
+  }
+
   .home-scroll {
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
