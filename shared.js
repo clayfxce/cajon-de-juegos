@@ -1,7 +1,7 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = 'v2.8.3';
+  const APP_VERSION = 'v2.8.4';
   const PROFILE_KEY = 'cajon_profile_v1';
   const SCORES_KEY = 'cajon_scores_v1';
   const THEME_KEY = 'cajon_theme_v1';
@@ -198,18 +198,27 @@
     snowCanvas.height = window.innerHeight;
     snowCanvas.style.display = 'block';
 
-    const SIZES = [1.1, 1.75, 2.5]; // diámetros ~2.2px, 3.5px, 5px
+    // Más nieve en el fondo: densidad según el área de la pantalla y 3 capas de profundidad
     if (snowFlakes.length === 0) {
-      for (let i = 0; i < 46; i++) {
+      const area = snowCanvas.width * snowCanvas.height;
+      const count = Math.round(Math.min(220, Math.max(90, area / 7000)));
+      const LAYERS = [
+        { r: [0.8, 1.3], alpha: [0.25, 0.5], vy: [0.25, 0.45] },  // lejos: pequeños y lentos
+        { r: [1.4, 2.1], alpha: [0.45, 0.75], vy: [0.45, 0.75] }, // medio
+        { r: [2.2, 3.0], alpha: [0.7, 0.95], vy: [0.75, 1.1] }    // cerca: grandes y rápidos
+      ];
+      const rand = (min, max) => min + Math.random() * (max - min);
+      for (let i = 0; i < count; i++) {
+        const layer = LAYERS[i % 5 === 0 ? 2 : i % 2 === 0 ? 1 : 0];
         snowFlakes.push({
           x: Math.random() * snowCanvas.width,
           y: Math.random() * snowCanvas.height,
-          r: SIZES[i % 3],
-          alpha: 0.3 + Math.random() * 0.55,
-          vy: 0.35 + Math.random() * 0.55,
+          r: rand(layer.r[0], layer.r[1]),
+          alpha: rand(layer.alpha[0], layer.alpha[1]),
+          vy: rand(layer.vy[0], layer.vy[1]),
           phase: Math.random() * Math.PI * 2,
-          swayAmp: 0.25 + Math.random() * 0.4,
-          swayFreq: 0.012 + Math.random() * 0.014
+          swayAmp: 0.2 + Math.random() * 0.45,
+          swayFreq: 0.01 + Math.random() * 0.016
         });
       }
     }
