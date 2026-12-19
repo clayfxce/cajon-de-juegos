@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%230f172a' stroke='%23facc15' stroke-width='4'/%3E%3Cpath d='M18 24 L28 32 L18 40 M33 40 H46' fill='none' stroke='%234ade80' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <title>Dev Mode · Cajón de juegos</title>
+  <link rel="stylesheet" href="../src/iconos/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dev-page">
+  <div id="devApp" class="dev-shell" hidden>
+    <header class="dev-topbar">
+      <div class="dev-topbar-left">
+        <a class="back" href="../index.html" aria-label="Volver al menú principal">
+          <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+        </a>
+        <div class="dev-brand-pill">
+          <i class="fa-solid fa-terminal" aria-hidden="true"></i>
+          <span>Dev Mode</span>
+          <span class="dev-kv-dot" id="devKvDot" title="Estado de SCORES_KV"></span>
+        </div>
+      </div>
+
+      <div class="dev-topbar-right">
+        <button type="button" class="btn-icon" id="devRefreshBtn" aria-label="Recargar datos" title="Recargar datos">
+          <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn-icon" id="devExportBtn" aria-label="Exportar respaldo JSON" title="Exportar respaldo JSON">
+          <i class="fa-solid fa-download" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="btn-icon" id="devLockBtn" aria-label="Bloquear Dev Mode" title="Bloquear Dev Mode">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i>
+        </button>
+      </div>
+    </header>
+
+    <nav class="dev-tabs-wrap" aria-label="Secciones de Dev Mode">
+      <div class="dev-tabs" id="devTabs">
+        <button type="button" class="dev-tab is-active" data-tab="analytics">
+          <i class="fa-solid fa-chart-column" aria-hidden="true"></i>
+          <span>Gráficas</span>
+        </button>
+        <button type="button" class="dev-tab" data-tab="live">
+          <i class="fa-solid fa-bolt" aria-hidden="true"></i>
+          <span>En vivo</span>
+        </button>
+        <button type="button" class="dev-tab" data-tab="moderation">
+          <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+          <span>Moderación</span>
+        </button>
+        <button type="button" class="dev-tab" data-tab="tools">
+          <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i>
+          <span>Pruebas</span>
+        </button>
+      </div>
+    </nav>
+
+    <main class="dev-scroll">
+      <div class="dev-container">
+        <div class="dev-banner" id="devModeBanner" hidden></div>
+
+        <!-- TAB 1: GRÁFICAS Y ANALÍTICA -->
+        <section class="dev-panel" id="panel-analytics">
+          <div class="dev-kpi-grid" id="devKpiGrid"></div>
+
+          <article class="dev-card">
+            <div class="dev-card-head">
+              <div>
+                <h2 class="dev-card-title"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i> Partidas por mes</h2>
+                <p class="dev-card-sub" id="monthlyChartSub">Actividad registrada en los últimos meses</p>
+              </div>
+              <div class="dev-seg-group" id="monthRangeGroup">
+                <button type="button" class="dev-seg-btn is-active" data-months="6">6M</button>
+                <button type="button" class="dev-seg-btn" data-months="12">12M</button>
+              </div>
+            </div>
+            <div class="dev-chart-box" id="monthlyChartBox"></div>
+          </article>
+
+          <div class="dev-two-col">
+            <article class="dev-card">
+              <div class="dev-card-head">
+                <div>
+                  <h2 class="dev-card-title"><i class="fa-solid fa-fire" aria-hidden="true"></i> Popularidad por juego</h2>
+                  <p class="dev-card-sub">Distribución de partidas entre los 8 juegos</p>
+                </div>
+              </div>
+              <div class="dev-bars-list" id="gamePopularityList"></div>
+            </article>
+
+            <article class="dev-card">
+              <div class="dev-card-head">
+                <div>
+                  <h2 class="dev-card-title"><i class="fa-solid fa-users" aria-hidden="true"></i> Jugadores más activos</h2>
+                  <p class="dev-card-sub">Usuarios con más partidas registradas</p>
+                </div>
+              </div>
+              <div class="dev-players-list" id="activePlayersList"></div>
+            </article>
+          </div>
+        </section>
+
+        <!-- TAB 2: ACTIVIDAD EN VIVO -->
+        <section class="dev-panel" id="panel-live" hidden>
+          <article class="dev-card">
+            <div class="dev-card-head">
+              <div>
+                <h2 class="dev-card-title"><i class="fa-solid fa-bolt" aria-hidden="true"></i> Actividad reciente</h2>
+                <p class="dev-card-sub" id="liveCountSub">Últimas partidas guardadas</p>
+              </div>
+              <button type="button" class="dev-mini-btn" id="liveRefreshBtn">
+                <i class="fa-solid fa-rotate" aria-hidden="true"></i> Actualizar
+              </button>
+            </div>
+            <div class="dev-filter-row" id="liveGameFilters"></div>
+            <div class="dev-feed-list" id="liveFeedList"></div>
+          </article>
+        </section>
+
+        <!-- TAB 3: MODERACIÓN SCORES_KV -->
+        <section class="dev-panel" id="panel-moderation" hidden>
+          <article class="dev-card">
+            <div class="dev-card-head">
+              <div>
+                <h2 class="dev-card-title"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Moderación de Ranking (SCORES_KV)</h2>
+                <p class="dev-card-sub" id="modGameMeta">Selecciona un juego para gestionar sus puntajes</p>
+              </div>
+            </div>
+            <div class="dev-filter-row" id="modGameTabs"></div>
+            <div class="dev-mod-list" id="modScoreList"></div>
+            <div class="dev-danger-bar">
+              <button type="button" class="dev-danger-btn" id="modResetGameBtn">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i> Reiniciar ranking de este juego
+              </button>
+              <button type="button" class="dev-danger-btn dev-danger-btn--outline" id="modResetAnalyticsBtn">
+                <i class="fa-solid fa-chart-line" aria-hidden="true"></i> Limpiar estadísticas
+              </button>
+              <button type="button" class="dev-mini-btn" id="modExportBtn">
+                <i class="fa-solid fa-download" aria-hidden="true"></i> Exportar JSON
+              </button>
+            </div>
+          </article>
+        </section>
+
+        <!-- TAB 4: PRUEBAS Y DIAGNÓSTICO -->
+        <section class="dev-panel" id="panel-tools" hidden>
+          <div class="dev-two-col">
+            <article class="dev-card">
+              <div class="dev-card-head">
+                <div>
+                  <h2 class="dev-card-title"><i class="fa-solid fa-microchip" aria-hidden="true"></i> Estado del sistema</h2>
+                  <p class="dev-card-sub">Diagnóstico de entorno, PWA y almacenamiento</p>
+                </div>
+              </div>
+              <div class="dev-diag-grid" id="diagGrid"></div>
+              <div class="dev-tool-actions">
+                <button type="button" class="dev-mini-btn" id="toolToggleThemeBtn">
+                  <i class="fa-solid fa-snowflake" aria-hidden="true"></i> Alternar tema
+                </button>
+                <button type="button" class="dev-mini-btn" id="toolToggleMuteBtn" data-cj-mute="true">
+                  <i class="fa-solid fa-volume-high" aria-hidden="true"></i> Sonido
+                </button>
+                <button type="button" class="dev-danger-btn" id="toolResetLocalBtn">
+                  <i class="fa-solid fa-broom" aria-hidden="true"></i> Reset sesión local
+                </button>
+              </div>
+            </article>
+
+            <article class="dev-card">
+              <div class="dev-card-head">
+                <div>
+                  <h2 class="dev-card-title"><i class="fa-solid fa-music" aria-hidden="true"></i> Probador de audio (Web Audio)</h2>
+                  <p class="dev-card-sub">Toca cualquier tono sintetizado para probarlo</p>
+                </div>
+              </div>
+              <div class="dev-sfx-grid" id="sfxGrid"></div>
+            </article>
+          </div>
+
+          <article class="dev-card">
+            <div class="dev-card-head">
+              <div>
+                <h2 class="dev-card-title"><i class="fa-solid fa-rocket" aria-hidden="true"></i> Lanzador rápido de modos</h2>
+                <p class="dev-card-sub">Abre cualquier juego y dificultad directamente</p>
+              </div>
+            </div>
+            <div class="dev-launcher-grid" id="launcherGrid"></div>
+          </article>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script src="../shared.js"></script>
+  <script src="function.js"></script>
+</body>
+</html>

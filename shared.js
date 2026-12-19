@@ -1,9 +1,11 @@
 (function (global) {
   'use strict';
 
-  const APP_VERSION = 'v2.8.4';
+  const APP_VERSION = 'v2.9.0';
   const PROFILE_KEY = 'cajon_profile_v1';
   const SCORES_KEY = 'cajon_scores_v1';
+  const LOCAL_ANALYTICS_KEY = 'cajon_local_analytics_v1';
+  const DEV_PIN_SESSION_KEY = 'cajon_dev_pin_v1';
   const THEME_KEY = 'cajon_theme_v1';
   const MUTE_KEY = 'cajon_muted_v1';
 
@@ -457,20 +459,83 @@
     }
   }
 
+  function getLocalAnalyticsData() {
+    const empty = { totalPlays: 0, months: {}, games: {}, players: {}, recent: [] };
+    try {
+      const raw = localStorage.getItem(LOCAL_ANALYTICS_KEY);
+      if (!raw) return empty;
+      const parsed = JSON.parse(raw);
+      return {
+        totalPlays: Number(parsed.totalPlays) || 0,
+        months: parsed.months && typeof parsed.months === 'object' ? parsed.months : {},
+        games: parsed.games && typeof parsed.games === 'object' ? parsed.games : {},
+        players: parsed.players && typeof parsed.players === 'object' ? parsed.players : {},
+        recent: Array.isArray(parsed.recent) ? parsed.recent : []
+      };
+    } catch {
+      return empty;
+    }
+  }
+
+  function recordLocalAnalytics({ profile, game, mode, score, ts }) {
+    try {
+      const a = getLocalAnalyticsData();
+      const d = new Date(ts);
+      const monthKey = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+      a.totalPlays += 1;
+      a.games[game] = (Number(a.games[game]) || 0) + 1;
+      if (!a.months[monthKey]) a.months[monthKey] = { plays: 0, games: {}, users: {} };
+      a.months[monthKey].plays = (Number(a.months[monthKey].plays) || 0) + 1;
+      a.months[monthKey].games[game] = (Number(a.months[monthKey].games[game]) || 0) + 1;
+      a.months[monthKey].users[profile.userId] = (Number(a.months[monthKey].users[profile.userId]) || 0) + 1;
+
+      const prev = a.players[profile.userId] || { plays: 0, games: {} };
+      prev.games = prev.games || {};
+      prev.games[game] = (Number(prev.games[game]) || 0) + 1;
+      a.players[profile.userId] = {
+        userId: profile.userId,
+        username: profile.username,
+        avatar: profile.avatar,
+        color: profile.color,
+        plays: (Number(prev.plays) || 0) + 1,
+        lastSeen: ts,
+        lastGame: game,
+        games: prev.games
+      };
+
+      a.recent.unshift({
+        ts,
+        userId: profile.userId,
+        username: profile.username,
+        avatar: profile.avatar,
+        color: profile.color,
+        game,
+        mode: mode || 'normal',
+        score
+      });
+      a.recent = a.recent.slice(0, 40);
+      localStorage.setItem(LOCAL_ANALYTICS_KEY, JSON.stringify(a));
+    } catch {
+      /* ignore */
+    }
+  }
+
   async function recordScore(game, score, meta = {}) {
     const cleanScore = Math.max(0, Math.round(Number(score) || 0));
     const data = getLocalScoresData();
     const prevBest = Number(data.best[game]) || 0;
     const isNewRecord = cleanScore > 0 && cleanScore > prevBest;
     const nextBest = Math.max(prevBest, cleanScore);
+    const now = Date.now();
+    const mode = meta.mode || 'normal';
 
     data.best[game] = nextBest;
     const list = Array.isArray(data.history[game]) ? data.history[game] : [];
     if (cleanScore > 0) {
       list.unshift({
         score: cleanScore,
-        mode: meta.mode || 'normal',
-        date: Date.now()
+        mode,
+        date: now
       });
       data.history[game] = list.slice(0, 10);
     }
@@ -481,24 +546,25 @@
       /* ignore */
     }
 
-    if (cleanScore > 0) {
-      const profile = getProfile();
-      try {
-        await fetch('/api/scores', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            userId: profile.userId,
-            username: profile.username,
-            avatar: profile.avatar,
-            color: profile.color,
-            game,
-            score: cleanScore
-          })
-        });
-      } catch {
-        /* fallback silencioso a localStorage */
-      }
+    const profile = getProfile();
+    recordLocalAnalytics({ profile, game, mode, score: cleanScore, ts: now });
+
+    try {
+      await fetch('/api/scores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: profile.userId,
+          username: profile.username,
+          avatar: profile.avatar,
+          color: profile.color,
+          game,
+          mode,
+          score: cleanScore
+        })
+      });
+    } catch {
+      /* fallback silencioso a localStorage */
     }
 
     return {
@@ -962,6 +1028,164 @@
     return new URLSearchParams(window.location.search).get(name);
   }
 
+  async function verifyDevPin(pin) {
+    try {
+      const res = await fetch('/api/dev', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Dev-Pin': pin
+        },
+        body: JSON.stringify({ action: 'verify' })
+      });
+      if (res.status === 401) return { ok: false, online: true };
+      if (res.ok) {
+        const json = await res.json();
+        return { ok: Boolean(json && json.ok), online: true };
+      }
+    } catch {
+      /* fallback local si se corre sin Cloudflare Functions */
+    }
+    return { ok: pin === '0670', online: false };
+  }
+
+  function openDevPinModal({ onSuccess, lockClose = false, cancelUrl = null } = {}) {
+    let digits = '';
+    let checking = false;
+
+    const body = openSharedModal({
+      titleHtml: '<i class="fa-solid fa-terminal"></i> Dev Mode',
+      accentColor: '#1e293b',
+      lockClose,
+      bodyHtml: `
+        <p class="cj-pin-hint">Ingresa el PIN de 4 dígitos para continuar.</p>
+        <div class="cj-pin-dots" id="cjPinDots" aria-live="polite" aria-label="PIN ingresado">
+          <span class="cj-pin-dot"></span>
+          <span class="cj-pin-dot"></span>
+          <span class="cj-pin-dot"></span>
+          <span class="cj-pin-dot"></span>
+        </div>
+        <p class="cj-pin-error" id="cjPinError" aria-live="assertive"></p>
+        <div class="cj-pin-pad" id="cjPinPad">
+          <button type="button" class="cj-pin-key" data-k="1">1</button>
+          <button type="button" class="cj-pin-key" data-k="2">2</button>
+          <button type="button" class="cj-pin-key" data-k="3">3</button>
+          <button type="button" class="cj-pin-key" data-k="4">4</button>
+          <button type="button" class="cj-pin-key" data-k="5">5</button>
+          <button type="button" class="cj-pin-key" data-k="6">6</button>
+          <button type="button" class="cj-pin-key" data-k="7">7</button>
+          <button type="button" class="cj-pin-key" data-k="8">8</button>
+          <button type="button" class="cj-pin-key" data-k="9">9</button>
+          <button type="button" class="cj-pin-key cj-pin-key--alt" data-k="C" aria-label="Limpiar">C</button>
+          <button type="button" class="cj-pin-key" data-k="0">0</button>
+          <button type="button" class="cj-pin-key cj-pin-key--alt" data-k="BACK" aria-label="Borrar"><i class="fa-solid fa-delete-left" aria-hidden="true"></i></button>
+        </div>
+        ${cancelUrl ? `<button type="button" class="cj-btn cj-btn--secondary cj-pin-cancel" id="cjPinCancel"><i class="fa-solid fa-arrow-left"></i> Volver al menú</button>` : ''}
+      `
+    });
+
+    const dotsWrap = body.querySelector('#cjPinDots');
+    const dots = Array.from(dotsWrap.querySelectorAll('.cj-pin-dot'));
+    const errEl = body.querySelector('#cjPinError');
+    const cancelBtn = body.querySelector('#cjPinCancel');
+
+    if (cancelBtn && cancelUrl) {
+      cancelBtn.addEventListener('click', () => navigateTo(cancelUrl));
+    }
+
+    function renderDots() {
+      dots.forEach((dot, idx) => {
+        dot.classList.toggle('is-filled', idx < digits.length);
+      });
+    }
+
+    async function submitPin() {
+      if (checking || digits.length !== 4) return;
+      checking = true;
+      errEl.textContent = 'Verificando...';
+      const res = await verifyDevPin(digits);
+      if (res.ok) {
+        try {
+          sessionStorage.setItem(DEV_PIN_SESSION_KEY, digits);
+        } catch {
+          /* ignore */
+        }
+        sfx.play('match');
+        cleanup();
+        closeSharedModal();
+        if (typeof onSuccess === 'function') onSuccess(digits);
+      } else {
+        sfx.play('miss');
+        errEl.textContent = 'PIN incorrecto';
+        dotsWrap.classList.remove('is-shaking');
+        void dotsWrap.offsetWidth;
+        dotsWrap.classList.add('is-shaking');
+        setTimeout(() => {
+          digits = '';
+          renderDots();
+          checking = false;
+        }, 360);
+      }
+    }
+
+    function pushKey(k) {
+      if (checking) return;
+      errEl.textContent = '';
+      if (k === 'C') {
+        digits = '';
+        renderDots();
+        sfx.play('click');
+        return;
+      }
+      if (k === 'BACK') {
+        if (digits.length > 0) {
+          digits = digits.slice(0, -1);
+          renderDots();
+          sfx.play('click');
+        }
+        return;
+      }
+      if (/^[0-9]$/.test(k) && digits.length < 4) {
+        digits += k;
+        renderDots();
+        sfx.play('click');
+        if (digits.length === 4) {
+          submitPin();
+        }
+      }
+    }
+
+    body.querySelectorAll('.cj-pin-key').forEach((btn) => {
+      btn.addEventListener('click', () => pushKey(btn.dataset.k));
+    });
+
+    const onKeyDown = (e) => {
+      const bd = document.getElementById('cj-shared-modal-backdrop');
+      if (!bd || bd.hidden) {
+        cleanup();
+        return;
+      }
+      if (/^[0-9]$/.test(e.key)) {
+        e.preventDefault();
+        pushKey(e.key);
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        pushKey('BACK');
+      } else if (e.key === 'Enter' && digits.length === 4) {
+        e.preventDefault();
+        submitPin();
+      }
+    };
+
+    function cleanup() {
+      document.removeEventListener('keydown', onKeyDown);
+      global.removeEventListener('cj:modal-close', cleanup);
+    }
+
+    document.addEventListener('keydown', onKeyDown);
+    global.addEventListener('cj:modal-close', cleanup);
+  }
+
   async function syncLocalScoresToServer() {
     const profile = getProfile();
     const local = getLocalScoresData();
@@ -981,7 +1205,8 @@
             avatar: profile.avatar,
             color: profile.color,
             game,
-            score: Math.round(Number(score))
+            score: Math.round(Number(score)),
+            syncOnly: true
           })
         }).catch(() => {})
       )
@@ -1040,9 +1265,12 @@
     getProfile,
     saveProfile,
     getLocalScoresData,
+    getLocalAnalyticsData,
     recordScore,
     fetchGlobalScores,
     syncLocalScoresToServer,
+    verifyDevPin,
+    openDevPinModal,
     attachModeSwitcher,
     openSharedModal,
     closeSharedModal,

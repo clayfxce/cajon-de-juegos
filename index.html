@@ -584,7 +584,7 @@
                   <span class="version-pill">Versión ${S.escapeHtml(S.APP_VERSION)}</span>
                 </div>
                 <ul class="credits-list">
-                  <li>Joel Fernando Juárez Barrón</li>
+                  <li id="devTriggerName" style="cursor:default;">Joel Fernando Juárez Barrón</li>
                   <li>Alejandro Loredo Rojas</li>
                   <li>Jorge Loredo Rojas</li>
                   <li>Carlos Raúl Torres Azpeitia</li>
@@ -599,6 +599,11 @@
           });
 
           body.querySelector('#creditsShareBtn').addEventListener('click', openShareModal);
+          body.querySelector('#devTriggerName').addEventListener('click', () => {
+            S.openDevPinModal({
+              onSuccess: () => S.navigateTo('dev/index.html')
+            });
+          });
         }
 
         const titleToggleEl = document.getElementById('cajon-titulo');
